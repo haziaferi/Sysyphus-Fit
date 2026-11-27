@@ -74,6 +74,27 @@ class UndoBarTest {
         assertTrue(!barShown())
     }
 
+    // Review L2: a second archive with the same words gets its full time again.
+    @Test
+    fun aNewKeyStartsTheTimeAgain() {
+        var key by mutableIntStateOf(1)
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            SisyphusTheme { if (shown) UndoBar("Archived Plank", onUndo = {}, onGone = { gone++; shown = false }, millis = 10_000, key = key) }
+        }
+        rule.mainClock.advanceTimeBy(9_000, ignoreFrameDuration = true)
+        assertTrue("shown at 9 s", barShown())
+        key = 2
+        // With the clock held, a write from the test thread reaches the composition only once it is sent.
+        androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
+        rule.mainClock.advanceTimeByFrame()
+        assertEquals("gone calls right after the second archive", 0, gone)
+        rule.mainClock.advanceTimeBy(9_000, ignoreFrameDuration = true)
+        assertTrue("shown 9 s after the second archive (gone called $gone times)", barShown())
+        rule.mainClock.advanceTimeBy(1_200)
+        assertEquals(1, gone)
+    }
+
     // TalkBack reads the message as it appears, without taking the focus.
     @Test
     fun theMessageIsAPoliteLiveRegion() {

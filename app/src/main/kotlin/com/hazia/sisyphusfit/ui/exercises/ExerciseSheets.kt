@@ -1,5 +1,6 @@
 package com.hazia.sisyphusfit.ui.exercises
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -150,7 +151,7 @@ fun ColumnScope.CategoriesSheet(
                     .testTag("category-create")
                     .fillMaxWidth()
                     .heightIn(min = Theme.size.row)
-                    .selectable(false, interactionSource = stoneSource(), indication = StoneIndication(RectangleShape), role = Role.Button) { onCreate(name) },
+                    .clickable(interactionSource = stoneSource(), indication = StoneIndication(RectangleShape), role = Role.Button) { onCreate(name) },
                 horizontalArrangement = Arrangement.spacedBy(Theme.space.gap),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -166,7 +167,8 @@ fun ColumnScope.CategoriesSheet(
 @Composable
 fun ColumnScope.RestSheet(seconds: Int?, onPick: (Int?) -> Unit) {
     SheetTitle("Default rest")
-    OptionList(RestChoices.map(::restLabel), RestChoices.indexOf(seconds).coerceAtLeast(0), onPick = { onPick(RestChoices[it]) })
+    // A length outside the seven (one a backup brought) ticks none, rather than a wrong one (review L3).
+    OptionList(RestChoices.map(::restLabel), RestChoices.indexOf(seconds), onPick = { onPick(RestChoices[it]) })
     Spacer(Modifier.height(Theme.space.section))
 }
 

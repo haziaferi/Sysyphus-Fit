@@ -38,10 +38,11 @@ fun undoMillis(context: Context): Long {
  * the message as a polite live region, without moving the focus.
  */
 @Composable
-fun UndoBar(message: String, onUndo: () -> Unit, onGone: () -> Unit, millis: Long, modifier: Modifier = Modifier) {
-    var done by remember(message) { mutableStateOf(false) }
+fun UndoBar(message: String, onUndo: () -> Unit, onGone: () -> Unit, millis: Long, modifier: Modifier = Modifier, key: Any = message) {
+    // [key] starts the time again: two archives in a row with the same words each get their full time (review L2).
+    var done by remember(key) { mutableStateOf(false) }
     val gone by rememberUpdatedState(onGone)
-    LaunchedEffect(message, millis) {
+    LaunchedEffect(key, millis) {
         delay(millis)
         if (!done) { done = true; gone() }
     }

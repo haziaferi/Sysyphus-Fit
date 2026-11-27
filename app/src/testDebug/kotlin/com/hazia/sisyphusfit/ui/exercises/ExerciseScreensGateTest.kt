@@ -74,37 +74,103 @@ class ExerciseScreensGateTest {
         rule.onNodeWithTag("field:partial", useUnmergedTree = true).assertDoesNotExist()
     }
 
-    // SPEC:R52 G2-G4 on every screen and sheet: nothing wider than the screen, targets of 42 dp, 5 dp apart, none nested.
+    // Review L3: a rest length outside the seven, from a backup, ticks none of them.
+    @Test
+    fun anUnlistedRestTicksNone() {
+        rule.setContent { SisyphusTheme { ExerciseEditorScreen(ExerciseSamples.loggedForm.copy(restSeconds = 45, sheet = EditorSheet.Rest), ExerciseSamples.NoEvents) } }
+        rule.mainClock.advanceTimeBy(1_000)
+        rule.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true)).fetchSemanticsNodes()
+            .let { assertTrue("ticked: ${it.map { n -> n.name() }}", it.isEmpty()) }
+        rule.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Selected, false)).fetchSemanticsNodes()
+            .let { assertTrue("the seven are there: ${it.size}", it.size == 7) }
+    }
+
+    // Review L5: "Bring it back" says which exercise it brings back.
+    @Test
+    fun anArchivedRowSaysWhatItBringsBack() {
+        rule.setContent { SisyphusTheme { ExerciseSamples.Page(ExerciseSamples.Pages.indexOf("List")) } }
+        rule.onNodeWithTag("exercise-list").performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 100_000f) }
+        rule.onNode(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Bring back Dip"))).assertExists()
+    }
+
+    /**
+     * SPEC:R52 G1-G4 on every screen and sheet, at every scroll position (review M3, 2026-11-27): no two texts overlap,
+     * nothing wider than the screen, targets of 42 dp, 5 dp apart, none nested.
+     */
     private fun gates(density: DensityMode, scale: Float) {
         RuntimeEnvironment.setFontScale(scale)
         var page by mutableStateOf(0)
         rule.setContent { SisyphusTheme(density) { ExerciseSamples.Page(page) } }
         val width = rule.onRoot().fetchSemanticsNode().boundsInRoot.width
+        var scrolled = 0
         for (p in ExerciseSamples.Pages.indices) {
             page = p
             rule.waitForIdle()
             rule.mainClock.advanceTimeBy(1_000)
             val where = "${ExerciseSamples.Pages[p]} at ${density.name} $scale"
-            val all = targets()
-            val inSheet = all.filter { it.inSheet() }
-            val checked = if (inSheet.isNotEmpty()) inSheet else all
-            assertTrue("$where: no targets", checked.isNotEmpty())
-            checked.forEach { n ->
-                assertTrue("$where: ${n.name()} wider than the screen", n.boundsInRoot.left >= -0.5f && n.boundsInRoot.right <= width + 0.5f)
-                // Size is checked on targets whole in view; one cut by the scroll's edge is checked when scrolled to.
-                val r = n.touchBoundsInRoot
-                if (n.seen() == r) {
-                    assertTrue("$where: ${n.name()} is ${dp(r.width)} x ${dp(r.height)}", dp(r.width) >= 42.dp && dp(r.height) >= 42.dp)
+            check("$where, top", width)
+            val sheet = targets().any { it.inSheet() }
+            // The sheet's own body when one is open, else the screen's; each scrolled through, then back to the top.
+            scrollers().filter { it.inSheet() == sheet }.forEach { s ->
+                var step = 0
+                while (step < 40) {
+                    val node = byId(s.id)
+                    val range = node.config[SemanticsProperties.VerticalScrollAxisRange]
+                    if (range.value() >= range.maxValue() - 0.5f) break
+                    rule.onNode(SemanticsMatcher("id ${s.id}") { it.id == s.id }).performSemanticsAction(SemanticsActions.ScrollBy) {
+                        it(0f, node.boundsInRoot.height * 0.6f)
+                    }
+                    rule.waitForIdle()
+                    step++
+                    scrolled++
+                    check("$where, scrolled $step", width)
                 }
-            }
-            val seen = checked.mapNotNull { n -> n.seen()?.let { n to it } }
-            for ((a, ra) in seen) for ((b, rb) in seen) {
-                if (a.id >= b.id) continue
-                val gap = gap(ra, rb)
-                assertTrue("$where: ${a.name()} and ${b.name()} are ${dp(gap)} apart", dp(gap) >= 5.dp - 0.5.dp)
+                rule.onNode(SemanticsMatcher("id ${s.id}") { it.id == s.id }).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -1e7f) }
+                rule.waitForIdle()
             }
         }
+        // Every form outgrows the screen, so the gate must have scrolled; a run that never did checked only the tops.
+        assertTrue("never scrolled", scrolled > 0)
     }
+
+    private fun check(where: String, width: Float) {
+        val all = targets()
+        val inSheet = all.filter { it.inSheet() }
+        val checked = if (inSheet.isNotEmpty()) inSheet else all
+        assertTrue("$where: no targets", checked.isNotEmpty())
+        checked.forEach { n ->
+            assertTrue("$where: ${n.name()} wider than the screen", n.boundsInRoot.left >= -0.5f && n.boundsInRoot.right <= width + 0.5f)
+            // Size is checked on targets whole in view; one cut by the scroll's edge is checked at another step.
+            val r = n.touchBoundsInRoot
+            if (n.seen() == r) {
+                assertTrue("$where: ${n.name()} is ${dp(r.width)} x ${dp(r.height)}", dp(r.width) >= 42.dp && dp(r.height) >= 42.dp)
+            }
+        }
+        val seen = checked.mapNotNull { n -> n.seen()?.let { n to it } }
+        for ((a, ra) in seen) for ((b, rb) in seen) {
+            if (a.id >= b.id) continue
+            val gap = gap(ra, rb)
+            assertTrue("$where: ${a.name()} and ${b.name()} are ${dp(gap)} apart", dp(gap) >= 5.dp - 0.5.dp)
+        }
+        // G1: texts in view never cross each other (an empty box's hint shares its place with the empty text only).
+        val texts = rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = true).fetchSemanticsNodes()
+            .filter { SemanticsProperties.EditableText !in it.config }
+            // Words under a cleared node are never read or seen as text of their own (the chip's unseen width label).
+            .filter { n -> n.ancestry().drop(1).none { it.config.isClearingSemantics } }
+            .filter { if (inSheet.isNotEmpty()) it.inSheet() else true }
+            .mapNotNull { n -> n.clipped(n.boundsInRoot)?.let { n to it } }
+        assertTrue("$where: no text found", texts.size >= 2)
+        for ((a, ra) in texts) for ((b, rb) in texts) {
+            if (a.id >= b.id || a.ancestry().any { it.id == b.id } || b.ancestry().any { it.id == a.id }) continue
+            val o = ra.intersect(rb)
+            assertTrue("$where: \"${a.name()}\" overlaps \"${b.name()}\"", o.width <= 1f || o.height <= 1f)
+        }
+    }
+
+    private fun scrollers() =
+        rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)).fetchSemanticsNodes()
+
+    private fun byId(id: Int) = rule.onNode(SemanticsMatcher("id $id") { it.id == id }).fetchSemanticsNode()
 
     @Test @Config(sdk = [36], qualifiers = "w384dp-h756dp-xxhdpi") fun gatesBalanced384At1() = gates(DensityMode.Balanced, 1f)
     @Test @Config(sdk = [36], qualifiers = "w384dp-h756dp-xxhdpi") fun gatesCompact384At1() = gates(DensityMode.Compact, 1f)
@@ -120,8 +186,10 @@ class ExerciseScreensGateTest {
     private fun SemanticsNode.inSheet(): Boolean = ancestry().any { it.config.getOrNull(SemanticsProperties.PaneTitle) == "Sheet" }
 
     /** The part of the target a finger can reach: its touch area cut to every scrolling body it sits in; null if hidden. */
-    private fun SemanticsNode.seen(): Rect? {
-        var r = touchBoundsInRoot
+    private fun SemanticsNode.seen(): Rect? = clipped(touchBoundsInRoot)
+
+    private fun SemanticsNode.clipped(rect: Rect): Rect? {
+        var r = rect
         ancestry().drop(1).filter { SemanticsProperties.VerticalScrollAxisRange in it.config }.forEach { s ->
             if (!r.overlaps(s.boundsInRoot)) return null
             r = r.intersect(s.boundsInRoot)

@@ -86,7 +86,7 @@ fun ExerciseListScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             StoneText(e.name, Modifier.weight(1f), style = Theme.type.body.copy(color = Tokens.Colors.inkSecondary))
-                            Pill("Bring it back", onClick = { onBringBack(e.id) })
+                            Pill("Bring it back", onClick = { onBringBack(e.id) }, description = "Bring back ${e.name}")
                         }
                     } else {
                         FlatRow(Modifier.testTag("exercise:${e.id}"), onClick = { onOpen(e.id) }) {

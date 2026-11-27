@@ -15,7 +15,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -44,7 +46,8 @@ fun TextBox(
     val source = remember { MutableInteractionSource() }
     val body = Theme.type.body.copy(color = Tokens.Colors.inkPrimary)
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Theme.space.eyebrow)) {
-        StoneText(label, style = Theme.type.label.copy(color = Tokens.Colors.inkSecondary))
+        // The box reads its label and its error itself; the visible words are not read twice (review L1).
+        Box(Modifier.clearAndSetSemantics {}) { StoneText(label, style = Theme.type.label.copy(color = Tokens.Colors.inkSecondary)) }
         BasicTextField(
             value = value,
             onValueChange = onChange,
@@ -76,7 +79,7 @@ fun TextBox(
         )
         if (error != null) {
             Row(
-                Modifier.testTag("piece:text-box-error"),
+                Modifier.clearAndSetSemantics { testTag = "piece:text-box-error" },
                 horizontalArrangement = Arrangement.spacedBy(Theme.space.eyebrow),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

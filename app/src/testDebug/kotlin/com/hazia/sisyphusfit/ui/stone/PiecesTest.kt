@@ -230,7 +230,23 @@ class PiecesTest {
         val box = rule.onNodeWithTag("piece:text-box", useUnmergedTree = true).getUnclippedBoundsInRoot()
         val error = rule.onNodeWithTag("piece:text-box-error", useUnmergedTree = true).getUnclippedBoundsInRoot()
         assertTrue("under the box", error.top >= box.bottom)
-        rule.onNodeWithText("Give it a name.", useUnmergedTree = true).assertExists()
+        // Read once, with the box (review L1): the field carries the error and its label; the visible words are not read again.
+        rule.onNode(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.Error, "Give it a name.")).assertExists()
+        // The merged tree is what TalkBack reads; the unmerged one still lists words under a cleared node.
+        rule.onAllNodes(androidx.compose.ui.test.hasText("Give it a name.") or androidx.compose.ui.test.hasText("Name"))
+            .fetchSemanticsNodes().let { assertEquals("read twice: ${it.map { n -> n.config }}", 0, it.size) }
+    }
+
+    // Review M4: a chip that opens a sheet is read as a button with its action, not as a ticked checkbox.
+    @Test
+    fun aChipThatOpensIsReadAsAButton() {
+        rule.setContent { SisyphusTheme { ChoiceChip("legs", picked = true, onToggle = {}, opens = "edit categories") } }
+        val chip = rule.onNodeWithText("legs").fetchSemanticsNode().config
+        assertEquals(androidx.compose.ui.semantics.Role.Button, chip.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Role))
+        assertEquals(null, chip.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ToggleableState))
+        assertEquals("edit categories", chip.getOrNull(SemanticsActions.OnClick)?.label)
+        // The unseen label that holds the picked width is never read.
+        assertEquals(listOf("legs"), chip.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.map { it.text })
     }
 
     // SPEC:R108: a value row reads its label and value; the option list picks with a tap.

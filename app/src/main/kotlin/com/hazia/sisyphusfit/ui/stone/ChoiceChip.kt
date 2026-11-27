@@ -2,6 +2,7 @@ package com.hazia.sisyphusfit.ui.stone
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,10 +31,11 @@ import com.hazia.sisyphusfit.ui.theme.sisifo
  * A choice chip (SPEC:R105, SPEC:R112): `radius.chip`, a hairline `line.edge` when not picked; picked, `surface.card`
  * with a 2 dp `ink.primary` outline and its label at 500, never the main bar's fill (SPEC:R126). It always reserves the
  * width of its picked label, so picking never changes its size or moves a chip after it. At least `size.hit` each way
- * (SPEC:R50 step 1); its press and focus show in its shape (SPEC:R127).
+ * (SPEC:R50 step 1); its press and focus show in its shape (SPEC:R127). With [opens], a tap does not toggle it but
+ * opens what [opens] says, and TalkBack reads it as a button with that action, not as a checkbox.
  */
 @Composable
-fun ChoiceChip(label: String, picked: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+fun ChoiceChip(label: String, picked: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, opens: String? = null) {
     val shape = RoundedCornerShape(Tokens.Radius.chip)
     val source = remember { MutableInteractionSource() }
     val body = Theme.type.body
@@ -47,13 +49,19 @@ fun ChoiceChip(label: String, picked: Boolean, onToggle: () -> Unit, modifier: M
                 if (picked) Modifier.background(Tokens.Colors.surfaceCard, shape).border(Tokens.Stroke.selected, Tokens.Colors.inkPrimary, shape)
                 else Modifier.border(Tokens.Stroke.hair, Tokens.Colors.lineEdge, shape),
             )
-            .toggleable(picked, interactionSource = source, indication = StoneIndication(shape), role = Role.Checkbox, onValueChange = { onToggle() })
+            .then(
+                if (opens == null) {
+                    Modifier.toggleable(picked, interactionSource = source, indication = StoneIndication(shape), role = Role.Checkbox, onValueChange = { onToggle() })
+                } else {
+                    Modifier.clickable(interactionSource = source, indication = StoneIndication(shape), role = Role.Button, onClickLabel = opens, onClick = onToggle)
+                },
+            )
             // pad-y keeps the label off the outline once a large font outgrows size.hit.
             .padding(horizontal = 12.dp, vertical = Theme.space.padY),
         contentAlignment = Alignment.Center,
     ) {
         // The 500 label, unseen and unread, holds the width the picked chip needs (SPEC:R105).
-        StoneText(label, Modifier.alpha(0f).clearAndSetSemantics {}, style = strong, maxLines = 1)
+        Box(Modifier.alpha(0f).clearAndSetSemantics {}) { StoneText(label, style = strong, maxLines = 1) }
         StoneText(label, style = if (picked) strong else body)
     }
 }

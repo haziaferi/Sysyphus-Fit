@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import com.hazia.sisyphusfit.R
 import com.hazia.sisyphusfit.core.Module
@@ -107,7 +108,8 @@ private fun FieldLabel(text: String) = StoneText(text, style = secondary)
 @Composable
 private fun SwitchLine(text: String, on: Boolean, onChange: (Boolean) -> Unit, tag: String) {
     Row(Modifier.testTag(tag).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Theme.space.gap), verticalAlignment = Alignment.CenterVertically) {
-        StoneText(text, Modifier.weight(1f), style = Theme.type.body)
+        // The switch carries the words as its label; the visible line is not read a second time (review L1).
+        Box(Modifier.weight(1f).clearAndSetSemantics {}) { StoneText(text, style = Theme.type.body) }
         Switch(on, onChange, label = text)
     }
 }
@@ -163,7 +165,7 @@ fun ExerciseEditorScreen(ui: EditorUi, events: EditorEvents, modifier: Modifier 
                     FieldLabel("Categories")
                     ChipRow {
                         // A picked category opens the sheet, where it is unticked: a tap never drops one unseen.
-                        ui.categories.forEach { c -> ChoiceChip(c.name, picked = true, onToggle = events::openCategories) }
+                        ui.categories.forEach { c -> ChoiceChip(c.name, picked = true, onToggle = events::openCategories, opens = "edit categories") }
                         Pill("Add", onClick = events::openCategories, icon = R.drawable.ic_plus)
                     }
                 }

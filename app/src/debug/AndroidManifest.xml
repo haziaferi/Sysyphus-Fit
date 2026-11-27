@@ -12,5 +12,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- The exercise screens with sample data, to try every control before they are wired (exercises plan, Task 8). -->
+        <activity
+            android:name=".ui.gallery.ExerciseGalleryActivity"
+            android:label="Exercises gallery"
+            android:exported="true"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

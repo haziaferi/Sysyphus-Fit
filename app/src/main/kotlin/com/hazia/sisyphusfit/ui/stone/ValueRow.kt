@@ -33,12 +33,12 @@ fun ValueRow(label: String, value: String, onClick: () -> Unit, modifier: Modifi
 }
 
 /**
- * A list of choices for a sheet (SPEC:R108): one row each, at least `size.row` high, a check on the picked one; a tap
- * picks. TalkBack reads them as one group of radio buttons.
+ * A list of choices for a sheet (SPEC:R108): one row each, at least `size.row` high, `space.gap` apart so targets keep
+ * SPEC:R52 G3's 5 dp, a check on the picked one; a tap picks. TalkBack reads them as one group of radio buttons.
  */
 @Composable
 fun OptionList(options: List<String>, picked: Int, onPick: (Int) -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxWidth().selectableGroup()) {
+    Column(modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(Theme.space.gap)) {
         options.forEachIndexed { i, option -> OptionRow(option, i == picked) { onPick(i) } }
     }
 }
@@ -50,8 +50,7 @@ private fun OptionRow(text: String, on: Boolean, onClick: () -> Unit) {
             .testTag("piece:option")
             .fillMaxWidth()
             .heightIn(min = Theme.size.row)
-            .selectable(on, interactionSource = stoneSource(), indication = StoneIndication(RectangleShape), role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = Theme.space.gutter),
+            .selectable(on, interactionSource = stoneSource(), indication = StoneIndication(RectangleShape), role = Role.RadioButton, onClick = onClick),
         horizontalArrangement = Arrangement.spacedBy(Theme.space.gap),
         verticalAlignment = Alignment.CenterVertically,
     ) {

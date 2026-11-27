@@ -1,8 +1,10 @@
 package com.hazia.sisyphusfit.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Embedded
 import androidx.room.Insert
+import androidx.room.Junction
 import androidx.room.Query
 import androidx.room.Relation
 import androidx.room.Transaction
@@ -17,7 +19,10 @@ import kotlinx.coroutines.flow.map
 /** SPEC:R28: how an exercise is counted. */
 enum class ExerciseKind { DYNAMIC, ISOMETRIC, TIMED, DISTANCE }
 
-/** An exercise as the screens see it: its row and its module tags (SPEC:R23); labels never tag exercises (SPEC:R114). */
+/**
+ * An exercise as the screens see it: its row, its module tags (SPEC:R23) and its categories (SPEC:R103); labels never
+ * tag exercises (SPEC:R114). [restSeconds] null means Settings' default length, 0 means none (SPEC:R103).
+ */
 data class Exercise(
     val id: String,
     val name: String,
@@ -25,19 +30,47 @@ data class Exercise(
     val sided: Boolean,
     val showPartialReps: Boolean,
     val modules: Set<Module>,
+    val restSeconds: Int? = null,
+    val note: String? = null,
+    val categories: List<Category> = emptyList(),
+    val archived: Boolean = false,
 )
 
-data class ExerciseWithModules(
+/** SPEC:R103: the person's own word for exercises (dumbbells, core), apart from modules and labels. */
+data class Category(val id: String, val name: String)
+
+/** SPEC:R99: an exercise with the time of its latest logged set, null when it was never used. */
+data class ListedExercise(val exercise: Exercise, val lastUsedAt: Long?)
+
+data class ExerciseRow(
     @Embedded val exercise: ExerciseEntity,
     @Relation(parentColumn = "id", entityColumn = "exercise_id", entity = ExerciseModuleEntity::class, projection = ["module"])
     val modules: List<String>,
+    @Relation(
+        parentColumn = "id",
+        entityColumn = "id",
+        associateBy = Junction(ExerciseCategoryEntity::class, parentColumn = "exercise_id", entityColumn = "category_id"),
+    )
+    val categories: List<CategoryEntity>,
+    @ColumnInfo(name = "last_used_at") val lastUsedAt: Long?,
 )
+
+private const val ROW = "SELECT exercise.*, (SELECT MAX(done_at) FROM logged_set WHERE exercise_id = exercise.id) AS last_used_at FROM exercise"
 
 @Dao
 abstract class ExerciseDao {
     @Transaction
-    @Query("SELECT * FROM exercise WHERE archived = 0 ORDER BY name COLLATE NOCASE, id")
-    abstract fun active(): Flow<List<ExerciseWithModules>>
+    @Query("$ROW WHERE archived = 0 ORDER BY name COLLATE NOCASE, id")
+    abstract fun active(): Flow<List<ExerciseRow>>
+
+    /** Active and archived alike, in no promised order (moreGroups orders them). */
+    @Transaction
+    @Query(ROW)
+    abstract fun all(): Flow<List<ExerciseRow>>
+
+    @Transaction
+    @Query("$ROW WHERE id = :id")
+    abstract suspend fun row(id: String): ExerciseRow?
 
     @Insert protected abstract suspend fun insert(row: ExerciseEntity)
     @Update protected abstract suspend fun update(row: ExerciseEntity)
@@ -47,6 +80,11 @@ abstract class ExerciseDao {
     @Query("DELETE FROM exercise_module WHERE exercise_id = :exerciseId AND module IN (:known)")
     protected abstract suspend fun clearModules(exerciseId: String, known: List<String>)
 
+    @Insert protected abstract suspend fun insertCategories(rows: List<ExerciseCategoryEntity>)
+
+    @Query("DELETE FROM exercise_category WHERE exercise_id = :exerciseId")
+    protected abstract suspend fun clearCategories(exerciseId: String)
+
     @Query("SELECT * FROM exercise WHERE id = :id")
     abstract suspend fun byId(id: String): ExerciseEntity?
 
@@ -54,26 +92,34 @@ abstract class ExerciseDao {
     @Query("UPDATE exercise SET archived = 1 WHERE id = :id")
     abstract suspend fun archive(id: String)
 
-    /** Writes [row] and replaces its known tags whole, in one transaction. */
+    /** Writes [row] and replaces its known tags and its categories whole, in one transaction. */
     @Transaction
-    open suspend fun save(row: ExerciseEntity, modules: List<ExerciseModuleEntity>, isNew: Boolean) {
+    open suspend fun save(row: ExerciseEntity, modules: List<ExerciseModuleEntity>, categories: List<ExerciseCategoryEntity>, isNew: Boolean) {
         if (isNew) insert(row) else update(row)
         clearModules(row.id, Module.entries.map { it.name })
         insertModules(modules)
+        clearCategories(row.id)
+        insertCategories(categories)
     }
 }
 
 class ExerciseStore(private val db: Db, private val clock: WallClock) {
     fun active(): Flow<List<Exercise>> = flow { emitAll(db().exerciseDao().active()) }.map { rows -> rows.mapNotNull(::toExercise) }
 
+    /** SPEC:R99: every exercise, archived too, with its last use; More orders them with [moreGroups]. */
+    fun listed(): Flow<List<ListedExercise>> = flow { emitAll(db().exerciseDao().all()) }
+        .map { rows -> rows.mapNotNull { row -> toExercise(row)?.let { ListedExercise(it, row.lastUsedAt) } } }
+
+    suspend fun byId(id: String): Exercise? = db().exerciseDao().row(id)?.let(::toExercise)
+
     suspend fun add(name: String, kind: ExerciseKind, sided: Boolean, modules: Set<Module>): String {
         val id = Ids.ulid(clock.now())
         val row = ExerciseEntity(id, cleanName(name), kind.name, sided, archived = false)
-        db().exerciseDao().save(row, tags(id, modules), isNew = true)
+        db().exerciseDao().save(row, tags(id, modules), emptyList(), isNew = true)
         return id
     }
 
-    /** Saves the exercise's name, kind, switches and tags; an archived exercise stays archived. */
+    /** Saves the exercise's name, kind, switches, rest, note, tags and categories; archiving has its own calls. */
     suspend fun update(exercise: Exercise) {
         val dao = db().exerciseDao()
         val current = checkNotNull(dao.byId(exercise.id)) { "no exercise ${exercise.id}" }
@@ -82,8 +128,11 @@ class ExerciseStore(private val db: Db, private val clock: WallClock) {
             kind = exercise.kind.name,
             sided = exercise.sided,
             showPartialReps = exercise.showPartialReps,
+            restSeconds = exercise.restSeconds,
+            note = exercise.note?.takeIf { it.isNotBlank() },
         )
-        dao.save(row, tags(exercise.id, exercise.modules), isNew = false)
+        val links = exercise.categories.distinctBy { it.id }.map { ExerciseCategoryEntity(Ids.ulid(clock.now()), exercise.id, it.id) }
+        dao.save(row, tags(exercise.id, exercise.modules), links, isNew = false)
     }
 
     suspend fun archive(id: String) = db().exerciseDao().archive(id)
@@ -95,12 +144,16 @@ class ExerciseStore(private val db: Db, private val clock: WallClock) {
 
     // A name this build does not know (a backup from a newer one) is skipped: a tag drops from its exercise, a kind
     // leaves that exercise out of the list (its sets stay), rather than failing the whole list.
-    private fun toExercise(row: ExerciseWithModules): Exercise? = Exercise(
+    private fun toExercise(row: ExerciseRow): Exercise? = Exercise(
         id = row.exercise.id,
         name = row.exercise.name,
         kind = ExerciseKind.entries.firstOrNull { it.name == row.exercise.kind } ?: return null,
         sided = row.exercise.sided,
         showPartialReps = row.exercise.showPartialReps,
         modules = row.modules.mapNotNull { name -> Module.entries.firstOrNull { it.name == name } }.toSet(),
+        restSeconds = row.exercise.restSeconds,
+        note = row.exercise.note,
+        categories = row.categories.map { Category(it.id, it.name) }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name }),
+        archived = row.exercise.archived,
     )
 }

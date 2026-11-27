@@ -63,6 +63,43 @@ class ExercisesTest {
         assertEquals(listOf("Squat"), store.active().first().map { it.name })
     }
 
+    // SPEC:R103: rest, note and categories round-trip through the store.
+    @Test fun anExerciseKeepsItsRestNoteAndCategories() = runBlocking {
+        db.floorDao().addCategory(CategoryEntity("C1", "core"))
+        val id = store.add("Plank", ExerciseKind.ISOMETRIC, false, setOf(Module.STRENGTH))
+        store.update(store.byId(id)!!.copy(restSeconds = 60, note = "Elbows under shoulders", categories = listOf(Category("C1", "core"))))
+        val got = store.byId(id)!!
+        assertEquals(60, got.restSeconds)
+        assertEquals("Elbows under shoulders", got.note)
+        assertEquals(listOf("core"), got.categories.map { it.name })
+        // Replaced whole, as modules are.
+        store.update(got.copy(restSeconds = 0, categories = emptyList()))
+        assertEquals(0, store.byId(id)!!.restSeconds)
+        assertEquals(0L, db.count("SELECT count(*) FROM exercise_category"))
+    }
+
+    // SPEC:R99: the list knows when each exercise was last used, and which are archived.
+    @Test fun theListKnowsLastUseAndArchive() = runBlocking {
+        val squat = store.add("Squat", ExerciseKind.DYNAMIC, false, setOf(Module.STRENGTH))
+        store.add("Lunge", ExerciseKind.DYNAMIC, false, setOf(Module.STRENGTH))
+        val row = store.add("Row", ExerciseKind.DYNAMIC, false, setOf(Module.STRENGTH))
+        logSet("L1", squat, 3_000)
+        logSet("L2", squat, 5_000)
+        store.archive(row)
+        val listed = store.listed().first().associateBy { it.exercise.name }
+        assertEquals(5_000L, listed.getValue("Squat").lastUsedAt)
+        assertEquals(null, listed.getValue("Lunge").lastUsedAt)
+        assertTrue(listed.getValue("Row").exercise.archived)
+        assertEquals(false, listed.getValue("Squat").exercise.archived)
+    }
+
+    private suspend fun logSet(id: String, exerciseId: String, at: Long) {
+        if (db.count("SELECT count(*) FROM session WHERE id = 'S1'") == 0L) {
+            db.floorDao().addSession(SessionEntity("S1", null, null, 1_000, 9_000, "Europe/Rome", "2026-10-28", "FINISHED", null, null))
+        }
+        db.floorDao().addSets(listOf(LoggedSetEntity(id, "S1", exerciseId, 0, null, 8, null, null, null, null, null, at, kind = "DYNAMIC")))
+    }
+
     // M4: a tag a newer build wrote stays when this build replaces the exercise's tags.
     @Test fun unknownTagsSurviveAnUpdate() = runBlocking {
         val id = store.add("Squat", ExerciseKind.DYNAMIC, false, setOf(Module.STRENGTH))

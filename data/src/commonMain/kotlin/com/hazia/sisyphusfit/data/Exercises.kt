@@ -42,6 +42,16 @@ data class Category(val id: String, val name: String)
 /** SPEC:R99: an exercise with the time of its latest logged set, null when it was never used. */
 data class ListedExercise(val exercise: Exercise, val lastUsedAt: Long?)
 
+/** SPEC:R102: what a name would clash with, if anything. */
+sealed interface NameCheck {
+    data object Free : NameCheck
+    data object Empty : NameCheck
+    data class Taken(val name: String) : NameCheck
+    data class Archived(val id: String, val name: String) : NameCheck
+}
+
+data class NameRow(val id: String, val name: String, val archived: Boolean)
+
 data class ExerciseRow(
     @Embedded val exercise: ExerciseEntity,
     @Relation(parentColumn = "id", entityColumn = "exercise_id", entity = ExerciseModuleEntity::class, projection = ["module"])
@@ -88,9 +98,15 @@ abstract class ExerciseDao {
     @Query("SELECT * FROM exercise WHERE id = :id")
     abstract suspend fun byId(id: String): ExerciseEntity?
 
+    @Query("SELECT id, name, archived FROM exercise WHERE name = :name COLLATE NOCASE AND (:exceptId IS NULL OR id != :exceptId)")
+    abstract suspend fun sameName(name: String, exceptId: String?): List<NameRow>
+
     /** Archived exercises leave the list; their logged sets stay. */
     @Query("UPDATE exercise SET archived = 1 WHERE id = :id")
     abstract suspend fun archive(id: String)
+
+    @Query("UPDATE exercise SET archived = 0 WHERE id = :id")
+    abstract suspend fun unarchive(id: String)
 
     /** Writes [row] and replaces its known tags and its categories whole, in one transaction. */
     @Transaction
@@ -112,7 +128,21 @@ class ExerciseStore(private val db: Db, private val clock: WallClock) {
 
     suspend fun byId(id: String): Exercise? = db().exerciseDao().row(id)?.let(::toExercise)
 
+    /** SPEC:R102: trims, ignores case, and skips [exceptId] so an exercise keeps its own name. An active clash wins over an archived one. */
+    suspend fun checkName(name: String, exceptId: String? = null): NameCheck {
+        val clean = name.trim()
+        if (clean.isEmpty()) return NameCheck.Empty
+        val same = db().exerciseDao().sameName(clean, exceptId)
+        same.firstOrNull { !it.archived }?.let { return NameCheck.Taken(it.name) }
+        same.firstOrNull()?.let { return NameCheck.Archived(it.id, it.name) }
+        return NameCheck.Free
+    }
+
+    suspend fun unarchive(id: String) = db().exerciseDao().unarchive(id)
+
+    /** Throws [IllegalArgumentException] unless [checkName] says Free, so no screen can save a clash by mistake. */
     suspend fun add(name: String, kind: ExerciseKind, sided: Boolean, modules: Set<Module>): String {
+        requireFree(name, exceptId = null)
         val id = Ids.ulid(clock.now())
         val row = ExerciseEntity(id, cleanName(name), kind.name, sided, archived = false)
         db().exerciseDao().save(row, tags(id, modules), emptyList(), isNew = true)
@@ -121,6 +151,7 @@ class ExerciseStore(private val db: Db, private val clock: WallClock) {
 
     /** Saves the exercise's name, kind, switches, rest, note, tags and categories; archiving has its own calls. */
     suspend fun update(exercise: Exercise) {
+        requireFree(exercise.name, exceptId = exercise.id)
         val dao = db().exerciseDao()
         val current = checkNotNull(dao.byId(exercise.id)) { "no exercise ${exercise.id}" }
         val row = current.copy(
@@ -136,6 +167,11 @@ class ExerciseStore(private val db: Db, private val clock: WallClock) {
     }
 
     suspend fun archive(id: String) = db().exerciseDao().archive(id)
+
+    private suspend fun requireFree(name: String, exceptId: String?) {
+        val check = checkName(name, exceptId)
+        require(check == NameCheck.Free) { "name not free: $check" }
+    }
 
     private fun cleanName(name: String): String = name.trim().also { require(it.isNotEmpty()) { "an exercise needs a name" } }
 

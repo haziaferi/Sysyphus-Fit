@@ -93,6 +93,49 @@ class ExercisesTest {
         assertEquals(false, listed.getValue("Squat").exercise.archived)
     }
 
+    // SPEC:R102: a name is one exercise's, case ignored.
+    @Test fun aNameTakenInAnotherCaseIsRefused() = runBlocking {
+        store.add("Plank", ExerciseKind.ISOMETRIC, false, emptySet())
+        assertEquals(NameCheck.Taken("Plank"), store.checkName(" plank "))
+        assertFailsWith<IllegalArgumentException> { store.add("plank", ExerciseKind.ISOMETRIC, false, emptySet()) }
+        Unit
+    }
+
+    @Test fun anArchivedNameOffersItBack() = runBlocking {
+        val id = store.add("Plank", ExerciseKind.ISOMETRIC, false, emptySet())
+        store.archive(id)
+        assertEquals(NameCheck.Archived(id, "Plank"), store.checkName("plank"))
+    }
+
+    @Test fun anExerciseKeepsItsOwnName() = runBlocking {
+        val id = store.add("Plank", ExerciseKind.ISOMETRIC, false, emptySet())
+        assertEquals(NameCheck.Free, store.checkName("Plank", exceptId = id))
+        store.update(store.byId(id)!!.copy(name = "plank"))
+        assertEquals("plank", store.byId(id)!!.name)
+    }
+
+    @Test fun anotherExercisesNameCannotBeSavedOver() = runBlocking {
+        store.add("Plank", ExerciseKind.ISOMETRIC, false, emptySet())
+        val side = store.add("Side plank", ExerciseKind.ISOMETRIC, false, emptySet())
+        assertFailsWith<IllegalArgumentException> { store.update(store.byId(side)!!.copy(name = "PLANK")) }
+        assertEquals("Side plank", store.byId(side)!!.name)
+    }
+
+    @Test fun aBlankNameIsEmpty() = runBlocking {
+        assertEquals(NameCheck.Empty, store.checkName("   "))
+        assertEquals(NameCheck.Empty, store.checkName(""))
+    }
+
+    @Test fun unarchiveListsItAgainWithItsSets() = runBlocking {
+        val id = store.add("Dip", ExerciseKind.DYNAMIC, false, emptySet())
+        logSet("L1", id, 4_000)
+        store.archive(id)
+        store.unarchive(id)
+        val got = store.listed().first().single()
+        assertEquals(false, got.exercise.archived)
+        assertEquals(4_000L, got.lastUsedAt)
+    }
+
     private suspend fun logSet(id: String, exerciseId: String, at: Long) {
         if (db.count("SELECT count(*) FROM session WHERE id = 'S1'") == 0L) {
             db.floorDao().addSession(SessionEntity("S1", null, null, 1_000, 9_000, "Europe/Rome", "2026-10-28", "FINISHED", null, null))

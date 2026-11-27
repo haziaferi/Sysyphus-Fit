@@ -136,6 +136,28 @@ class ExercisesTest {
         assertEquals(4_000L, got.lastUsedAt)
     }
 
+    // SPEC:R106: categories A-Z, case ignored.
+    @Test fun categoriesAreAToZ() = runBlocking {
+        listOf("push", "core", "Legs").forEach { store.createCategory(it) }
+        assertEquals(listOf("core", "Legs", "push"), store.categories().first().map { it.name })
+    }
+
+    // SPEC:R106: "Create Core" when "core" exists picks "core".
+    @Test fun creatingATakenNameReturnsIt() = runBlocking {
+        val core = store.createCategory("core")
+        assertEquals(core, store.createCategory("  Core "))
+        assertEquals(1L, db.count("SELECT count(*) FROM category"))
+    }
+
+    // SPEC:R103, SPEC:R113: the search matches the start of any word.
+    @Test fun theSearchMatchesTheStartOfAnyWord() {
+        assertTrue(matchesWordStart("free weights", "we"))
+        assertEquals(false, matchesWordStart("free weights", "ee"))
+        assertTrue(matchesWordStart("Dumbbells", "dumb"))
+        assertTrue(matchesWordStart("Dumbbells", " "))
+        assertTrue(matchesWordStart("single-leg work", "leg"))
+    }
+
     private suspend fun logSet(id: String, exerciseId: String, at: Long) {
         if (db.count("SELECT count(*) FROM session WHERE id = 'S1'") == 0L) {
             db.floorDao().addSession(SessionEntity("S1", null, null, 1_000, 9_000, "Europe/Rome", "2026-10-28", "FINISHED", null, null))

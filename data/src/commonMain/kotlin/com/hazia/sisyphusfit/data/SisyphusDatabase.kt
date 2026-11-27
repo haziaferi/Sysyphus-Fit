@@ -27,6 +27,7 @@ abstract class SisyphusDatabase : RoomDatabase() {
     abstract fun floorDao(): FloorDao
     abstract fun settingDao(): SettingDao
     abstract fun exerciseDao(): ExerciseDao
+    abstract fun categoryDao(): CategoryDao
     abstract fun sessionDao(): SessionDao
 }
 

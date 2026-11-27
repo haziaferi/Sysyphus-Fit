@@ -140,6 +140,17 @@ class ExerciseStore(private val db: Db, private val clock: WallClock) {
 
     suspend fun unarchive(id: String) = db().exerciseDao().unarchive(id)
 
+    /** SPEC:R106: every category, A-Z, case ignored. */
+    fun categories(): Flow<List<Category>> =
+        flow { emitAll(db().categoryDao().all()) }.map { rows -> rows.map { Category(it.id, it.name) } }
+
+    /** SPEC:R106: trims; a name already there, in any case, gives that category rather than a second one. */
+    suspend fun createCategory(name: String): Category {
+        val clean = name.trim().also { require(it.isNotEmpty()) { "a category needs a name" } }
+        val row = db().categoryDao().create(CategoryEntity(Ids.ulid(clock.now()), clean))
+        return Category(row.id, row.name)
+    }
+
     /** Throws [IllegalArgumentException] unless [checkName] says Free, so no screen can save a clash by mistake. */
     suspend fun add(name: String, kind: ExerciseKind, sided: Boolean, modules: Set<Module>): String {
         requireFree(name, exceptId = null)

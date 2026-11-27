@@ -12,14 +12,18 @@ abstract class CategoryDao {
     @Query("SELECT * FROM category ORDER BY name COLLATE NOCASE, id")
     abstract fun all(): Flow<List<CategoryEntity>>
 
-    @Query("SELECT * FROM category WHERE name = :name COLLATE NOCASE LIMIT 1")
-    abstract suspend fun byName(name: String): CategoryEntity?
+    @Query("SELECT * FROM category ORDER BY id")
+    protected abstract suspend fun every(): List<CategoryEntity>
 
     @Insert protected abstract suspend fun insert(row: CategoryEntity)
 
-    /** The category named [row]'s name, case ignored: the existing one, or [row] written now. */
+    /**
+     * The category named [row]'s name, case ignored for every letter: the existing one, or [row] written now. Compared
+     * in Kotlin, as SQLite's NOCASE folds A-Z only (review M2, 2026-11-27).
+     */
     @Transaction
-    open suspend fun create(row: CategoryEntity): CategoryEntity = byName(row.name) ?: row.also { insert(it) }
+    open suspend fun create(row: CategoryEntity): CategoryEntity =
+        every().firstOrNull { it.name.equals(row.name, ignoreCase = true) } ?: row.also { insert(it) }
 }
 
 /**

@@ -98,8 +98,15 @@ abstract class ExerciseDao {
     @Query("SELECT * FROM exercise WHERE id = :id")
     abstract suspend fun byId(id: String): ExerciseEntity?
 
-    @Query("SELECT id, name, archived FROM exercise WHERE name = :name COLLATE NOCASE AND (:exceptId IS NULL OR id != :exceptId)")
-    abstract suspend fun sameName(name: String, exceptId: String?): List<NameRow>
+    @Query("SELECT id, name, archived FROM exercise")
+    protected abstract suspend fun names(): List<NameRow>
+
+    /**
+     * SPEC:R102: the exercises named [name], case ignored for every letter, [exceptId] left out. Compared in Kotlin:
+     * SQLite's NOCASE folds A-Z only, so "écarté" would pass beside "Écarté" (review M2, 2026-11-27).
+     */
+    open suspend fun sameName(name: String, exceptId: String?): List<NameRow> =
+        names().filter { it.id != exceptId && it.name.equals(name, ignoreCase = true) }
 
     /** Archived exercises leave the list; their logged sets stay. */
     @Query("UPDATE exercise SET archived = 1 WHERE id = :id")
@@ -111,9 +118,13 @@ abstract class ExerciseDao {
     @Query("SELECT count(*) FROM logged_set WHERE exercise_id = :id")
     abstract suspend fun loggedSets(id: String): Int
 
-    /** Writes [row] and replaces its known tags and its categories whole, in one transaction. */
+    /**
+     * Writes [row] and replaces its known tags and its categories whole, in one transaction. The name is checked
+     * inside it, so two quick saves of one name cannot both pass (SPEC:R102; review M1, 2026-11-27).
+     */
     @Transaction
     open suspend fun save(row: ExerciseEntity, modules: List<ExerciseModuleEntity>, categories: List<ExerciseCategoryEntity>, isNew: Boolean) {
+        require(sameName(row.name, row.id).isEmpty()) { "name not free: ${row.name}" }
         if (isNew) insert(row) else update(row)
         clearModules(row.id, Module.entries.map { it.name })
         insertModules(modules)

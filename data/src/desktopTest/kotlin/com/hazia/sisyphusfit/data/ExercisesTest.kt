@@ -1,6 +1,9 @@
 package com.hazia.sisyphusfit.data
 
 import com.hazia.sisyphusfit.core.Module
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlin.test.AfterTest
@@ -99,6 +102,22 @@ class ExercisesTest {
         assertEquals(NameCheck.Taken("Plank"), store.checkName(" plank "))
         assertFailsWith<IllegalArgumentException> { store.add("plank", ExerciseKind.ISOMETRIC, false, emptySet()) }
         Unit
+    }
+
+    // Review M2: SQLite's NOCASE folds A-Z only; "écarté" beside "Écarté" is the same name.
+    @Test fun caseIsIgnoredBeyondAToZ() = runBlocking {
+        store.add("Écarté", ExerciseKind.DYNAMIC, false, emptySet())
+        assertEquals(NameCheck.Taken("Écarté"), store.checkName("écarté"))
+        val c = store.createCategory("Équilibre")
+        assertEquals(c, store.createCategory("équilibre"))
+        assertEquals(1L, db.count("SELECT count(*) FROM category"))
+    }
+
+    // Review M1: two quick saves of one name make one exercise; the check runs inside the write.
+    @Test fun twoQuickSavesMakeOneExercise() = runBlocking {
+        val tries = (1..8).map { async(Dispatchers.IO) { runCatching { store.add("Plank", ExerciseKind.ISOMETRIC, false, emptySet()) } } }.awaitAll()
+        assertEquals(1, tries.count { it.isSuccess })
+        assertEquals(1L, db.count("SELECT count(*) FROM exercise"))
     }
 
     @Test fun anArchivedNameOffersItBack() = runBlocking {

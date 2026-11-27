@@ -1,6 +1,10 @@
 package com.hazia.sisyphusfit.ui.stone
 
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsActions
@@ -28,13 +32,19 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36], qualifiers = "w384dp-h756dp-xxhdpi")
+// Tall enough to hold every sample: a piece past the screen's bottom has its touch area clipped, which reads as nested.
+@Config(sdk = [36], qualifiers = "w384dp-h2400dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PiecesTest {
     @get:Rule val rule = createComposeRule()
 
     private fun DpRect.h() = bottom - top
     private fun DpRect.w() = right - left
+
+    private fun SemanticsNode.name(): String =
+        config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.joinToString()
+            ?: config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription)?.joinToString()
+            ?: "node $id"
 
     // SPEC:R50: touch areas at least 42 dp; the pieces use size.hit (48 / 44).
     @Test
@@ -69,7 +79,7 @@ class PiecesTest {
         for (a in targets) for (b in targets) {
             if (a.id == b.id) continue
             val inside = a.touchBoundsInRoot.let { r -> b.touchBoundsInRoot.let { r.left <= it.left && r.top <= it.top && r.right >= it.right && r.bottom >= it.bottom } }
-            assertTrue("node ${b.id} lies inside node ${a.id}", !inside)
+            assertTrue("${b.name()} ${b.touchBoundsInRoot} lies inside ${a.name()} ${a.touchBoundsInRoot}", !inside)
         }
     }
 
@@ -152,6 +162,97 @@ class PiecesTest {
         }
         val unit = rule.onNodeWithTag("stepper-unit", useUnmergedTree = true).getUnclippedBoundsInRoot()
         assertTrue("one line: ${unit.h()}", unit.h() < 50.dp)
+    }
+
+    private fun chipKeepsItsWidth(scale: Float) {
+        RuntimeEnvironment.setFontScale(scale)
+        var picked by mutableStateOf(false)
+        rule.setContent { SisyphusTheme { ChoiceChip("Mobility and balance", picked, onToggle = { picked = !picked }) } }
+        val before = rule.onNodeWithTag("piece:choice-chip", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        rule.onNodeWithText("Mobility and balance").performClick()
+        rule.waitForIdle()
+        assertTrue("picked", picked)
+        val after = rule.onNodeWithTag("piece:choice-chip", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertEquals("width at $scale", before.w().value, after.w().value, 0.5f)
+        assertEquals("height at $scale", before.h().value, after.h().value, 0.5f)
+    }
+
+    // SPEC:R105: a chip reserves the width of its picked (500) label, so picking changes no size.
+    @Test fun aChipKeepsItsWidthWhenPicked() = chipKeepsItsWidth(1f)
+
+    @Test fun aChipKeepsItsWidthWhenPickedAtFontSize2() = chipKeepsItsWidth(2f)
+
+    // SPEC:R105: picking or unpicking a module chip at 360 dp and font size 2.0 moves no chip.
+    @Test
+    @Config(sdk = [36], qualifiers = "w360dp-h2400dp-xhdpi")
+    fun pickingAChipMovesNoOtherChip() {
+        RuntimeEnvironment.setFontScale(2f)
+        val names = listOf("Daily movement", "Strength", "Stamina", "Mobility and balance", "Body measures")
+        val picked = mutableStateListOf<String>()
+        rule.setContent {
+            SisyphusTheme {
+                ChipRow(Modifier.width(328.dp)) {
+                    names.forEach { n -> ChoiceChip(n, n in picked, onToggle = { if (n in picked) picked.remove(n) else picked.add(n) }) }
+                }
+            }
+        }
+        fun bounds() = rule.onAllNodes(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.TestTag, "piece:choice-chip"), useUnmergedTree = true)
+            .fetchSemanticsNodes().map { it.boundsInRoot }
+        val start = bounds()
+        assertEquals(5, start.size)
+        names.forEach { n ->
+            rule.onNodeWithText(n).performClick()
+            rule.waitForIdle()
+            assertEquals("after picking $n", start, bounds())
+        }
+        names.forEach { n ->
+            rule.onNodeWithText(n).performClick()
+            rule.waitForIdle()
+            assertEquals("after unpicking $n", start, bounds())
+        }
+    }
+
+    // SPEC:R109: a five-line note shows whole, no scrolling inside the box.
+    @Test
+    @Config(sdk = [36], qualifiers = "w384dp-h2400dp-xhdpi")
+    fun aGrowingBoxShowsFiveLinesWhole() {
+        rule.setContent {
+            SisyphusTheme { TextBox("One\nTwo\nThree\nFour\nFive", {}, label = "Notes", hint = "Cues", singleLine = false) }
+        }
+        val box = rule.onNodeWithTag("piece:text-box", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertTrue("five lines of 24 dp: ${box.h()}", box.h() >= (5 * 24).dp)
+    }
+
+    // SPEC:R53: an error has a cue besides colour, and is read with the box.
+    @Test
+    fun aTextBoxErrorShowsUnderIt() {
+        rule.setContent { SisyphusTheme { TextBox("", {}, label = "Name", hint = "Its name", error = "Give it a name.") } }
+        val box = rule.onNodeWithTag("piece:text-box", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val error = rule.onNodeWithTag("piece:text-box-error", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertTrue("under the box", error.top >= box.bottom)
+        rule.onNodeWithText("Give it a name.", useUnmergedTree = true).assertExists()
+    }
+
+    // SPEC:R108: a value row reads its label and value; the option list picks with a tap.
+    @Test
+    fun aValueRowAndAnOptionListPick() {
+        var picked by mutableStateOf(0)
+        rule.setContent {
+            SisyphusTheme {
+                androidx.compose.foundation.layout.Column {
+                    ValueRow("Default rest", listOf("Default", "None", "60 s")[picked], onClick = {})
+                    OptionList(listOf("Default", "None", "60 s"), picked, onPick = { picked = it })
+                }
+            }
+        }
+        rule.onNodeWithText("60 s").performClick()
+        rule.waitForIdle()
+        assertEquals(2, picked)
+        rule.onNode(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.Selected, true)).assertExists()
+        rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick)).fetchSemanticsNodes().forEach { n ->
+            val h = with(rule.density) { n.touchBoundsInRoot.height.toDp() }
+            assertTrue("row $h", h >= 42.dp)
+        }
     }
 
     @Test

@@ -14,6 +14,11 @@ import androidx.compose.ui.unit.dp
 import com.hazia.sisyphusfit.R
 import com.hazia.sisyphusfit.ui.stone.CarvedEdge
 import com.hazia.sisyphusfit.ui.stone.CheckBox
+import com.hazia.sisyphusfit.ui.stone.ChipRow
+import com.hazia.sisyphusfit.ui.stone.ChoiceChip
+import com.hazia.sisyphusfit.ui.stone.OptionList
+import com.hazia.sisyphusfit.ui.stone.TextBox
+import com.hazia.sisyphusfit.ui.stone.ValueRow
 import com.hazia.sisyphusfit.ui.stone.Eyebrow
 import com.hazia.sisyphusfit.ui.stone.Chip
 import com.hazia.sisyphusfit.ui.stone.FlatRow
@@ -39,6 +44,11 @@ fun PieceSamples(modifier: Modifier = Modifier) {
     var checked by remember { mutableStateOf(true) }
     var on by remember { mutableStateOf(false) }
     var segment by remember { mutableIntStateOf(0) }
+    var name by remember { mutableStateOf("") }
+    var note by remember { mutableStateOf("Elbows under shoulders.\nSqueeze the glutes.") }
+    var modules by remember { mutableStateOf(setOf("Strength")) }
+    var rest by remember { mutableIntStateOf(0) }
+    val rests = listOf("Default", "None", "60 s")
     Column(modifier) {
         HeaderRow("Tuesday morning", clock = "12:40", onBack = {}, onFinish = {})
         Column(Modifier.padding(horizontal = Theme.space.gutter), verticalArrangement = Arrangement.spacedBy(Theme.space.gap)) {
@@ -67,6 +77,15 @@ fun PieceSamples(modifier: Modifier = Modifier) {
             Switch(on, { on = it }, label = "Scheduled backup")
             Segmented(listOf("Balanced", "Compact"), segment, { segment = it })
             Pill("Add a note", onClick = {}, icon = R.drawable.ic_edit)
+            TextBox(name, { name = it }, label = "Name", hint = "Its name", error = if (name.isBlank()) "Give it a name." else null)
+            TextBox(note, { note = it }, label = "Notes", hint = "Cues, equipment, anything to remember", singleLine = false)
+            ChipRow {
+                listOf("Strength", "Stamina", "Mobility and balance").forEach { m ->
+                    ChoiceChip(m, m in modules, onToggle = { modules = if (m in modules) modules - m else modules + m })
+                }
+            }
+            ValueRow("Default rest", rests[rest], onClick = {})
+            OptionList(rests.take(3), rest, onPick = { rest = it })
         }
     }
 }

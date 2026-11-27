@@ -158,6 +158,39 @@ class ExercisesTest {
         assertTrue(matchesWordStart("single-leg work", "leg"))
     }
 
+    // SPEC:R101: the count the type-change question names.
+    @Test fun loggedSetsCountsEverySetOfTheExercise() = runBlocking {
+        val squat = store.add("Squat", ExerciseKind.DYNAMIC, false, emptySet())
+        val lunge = store.add("Lunge", ExerciseKind.DYNAMIC, false, emptySet())
+        logSet("L1", squat, 2_000)
+        logSet("L2", squat, 3_000)
+        db.floorDao().addSession(SessionEntity("S2", null, null, 10_000, 12_000, "Europe/Rome", "2026-10-29", "FINISHED", null, null))
+        db.floorDao().addSets(listOf(LoggedSetEntity("L3", "S2", squat, 0, null, 5, null, null, null, null, null, 11_000, kind = "DYNAMIC")))
+        logSet("L4", lunge, 4_000)
+        assertEquals(3, store.loggedSets(squat))
+        assertEquals(0, store.loggedSets(store.add("Dip", ExerciseKind.DYNAMIC, false, emptySet())))
+    }
+
+    // SPEC:R101, SPEC:R121: a set keeps the type it was logged with.
+    @Test fun aTypeChangeKeepsLoggedSetsAsTheyWere() = runBlocking {
+        val id = store.add("Carry", ExerciseKind.DYNAMIC, false, emptySet())
+        logSet("L1", id, 2_000)
+        store.update(store.byId(id)!!.copy(kind = ExerciseKind.TIMED))
+        assertEquals(ExerciseKind.TIMED, store.byId(id)!!.kind)
+        assertEquals(1L, db.count("SELECT count(*) FROM logged_set WHERE kind = 'DYNAMIC'"))
+    }
+
+    // SPEC:R101: partial reps belong to Dynamic only.
+    @Test fun partialRepsGoOffWithDynamic() = runBlocking {
+        val id = store.add("Plank", ExerciseKind.DYNAMIC, false, emptySet())
+        store.update(store.byId(id)!!.copy(showPartialReps = true))
+        assertTrue(store.byId(id)!!.showPartialReps)
+        store.update(store.byId(id)!!.copy(kind = ExerciseKind.ISOMETRIC))
+        assertEquals(false, store.byId(id)!!.showPartialReps)
+        store.update(store.byId(id)!!.copy(showPartialReps = true))
+        assertEquals(false, store.byId(id)!!.showPartialReps)
+    }
+
     private suspend fun logSet(id: String, exerciseId: String, at: Long) {
         if (db.count("SELECT count(*) FROM session WHERE id = 'S1'") == 0L) {
             db.floorDao().addSession(SessionEntity("S1", null, null, 1_000, 9_000, "Europe/Rome", "2026-10-28", "FINISHED", null, null))

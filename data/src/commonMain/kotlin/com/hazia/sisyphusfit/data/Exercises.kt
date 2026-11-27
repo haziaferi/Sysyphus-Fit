@@ -108,6 +108,9 @@ abstract class ExerciseDao {
     @Query("UPDATE exercise SET archived = 0 WHERE id = :id")
     abstract suspend fun unarchive(id: String)
 
+    @Query("SELECT count(*) FROM logged_set WHERE exercise_id = :id")
+    abstract suspend fun loggedSets(id: String): Int
+
     /** Writes [row] and replaces its known tags and its categories whole, in one transaction. */
     @Transaction
     open suspend fun save(row: ExerciseEntity, modules: List<ExerciseModuleEntity>, categories: List<ExerciseCategoryEntity>, isNew: Boolean) {
@@ -140,6 +143,9 @@ class ExerciseStore(private val db: Db, private val clock: WallClock) {
 
     suspend fun unarchive(id: String) = db().exerciseDao().unarchive(id)
 
+    /** SPEC:R101: how many sets were logged on the exercise, for the type-change question. */
+    suspend fun loggedSets(id: String): Int = db().exerciseDao().loggedSets(id)
+
     /** SPEC:R106: every category, A-Z, case ignored. */
     fun categories(): Flow<List<Category>> =
         flow { emitAll(db().categoryDao().all()) }.map { rows -> rows.map { Category(it.id, it.name) } }
@@ -169,7 +175,8 @@ class ExerciseStore(private val db: Db, private val clock: WallClock) {
             name = cleanName(exercise.name),
             kind = exercise.kind.name,
             sided = exercise.sided,
-            showPartialReps = exercise.showPartialReps,
+            // SPEC:R101: partial reps are offered on Dynamic exercises only, so any other type saves the switch off.
+            showPartialReps = exercise.showPartialReps && exercise.kind == ExerciseKind.DYNAMIC,
             restSeconds = exercise.restSeconds,
             note = exercise.note?.takeIf { it.isNotBlank() },
         )

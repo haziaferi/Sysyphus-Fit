@@ -120,12 +120,13 @@ abstract class ExerciseDao {
 
     /**
      * Writes [row] and replaces its known tags and its categories whole, in one transaction. The name is checked
-     * inside it, so two quick saves of one name cannot both pass (SPEC:R102; review M1, 2026-11-27).
+     * inside it, so two quick saves of one name cannot both pass (SPEC:R102; review M1, 2026-11-27). An update keeps
+     * the archived flag as it stands now, so an archive landing while the editor was open is not undone.
      */
     @Transaction
     open suspend fun save(row: ExerciseEntity, modules: List<ExerciseModuleEntity>, categories: List<ExerciseCategoryEntity>, isNew: Boolean) {
         require(sameName(row.name, row.id).isEmpty()) { "name not free: ${row.name}" }
-        if (isNew) insert(row) else update(row)
+        if (isNew) insert(row) else update(row.copy(archived = checkNotNull(byId(row.id)) { "no exercise ${row.id}" }.archived))
         clearModules(row.id, Module.entries.map { it.name })
         insertModules(modules)
         clearCategories(row.id)

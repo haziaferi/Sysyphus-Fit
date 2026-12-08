@@ -68,14 +68,20 @@ fun newestSetAside(dbPath: String): Long? {
 
 /**
  * Renames [dbPath] and its `-journal`, `-wal` and `-shm` files to `<name>.unopenable-<stamp>`, so the
- * new database is never opened beside the old one's journal. The database file moves last: if a
- * rename fails, it is still in place and the next start tries again.
+ * new database is never opened beside the old one's journal. All or none: if a rename fails, the files
+ * already moved are moved back, so the database never stays behind without its journal, and the next
+ * start tries again.
  */
 fun setAsideDatabaseFiles(dbPath: String, stamp: Long) {
+    val moved = mutableListOf<Pair<File, File>>()
     for (suffix in listOf("-journal", "-wal", "-shm", "")) {
         val file = File(dbPath + suffix)
-        if (file.exists()) {
-            check(file.renameTo(File(file.path + UNOPENABLE_SUFFIX + stamp))) { "could not set aside ${file.path}" }
+        if (!file.exists()) continue
+        val aside = File(file.path + UNOPENABLE_SUFFIX + stamp)
+        if (!file.renameTo(aside)) {
+            moved.asReversed().forEach { (from, to) -> to.renameTo(from) }
+            error("could not set aside ${file.path}")
         }
+        moved += file to aside
     }
 }

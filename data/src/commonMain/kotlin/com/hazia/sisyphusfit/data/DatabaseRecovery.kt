@@ -28,12 +28,23 @@ fun <T> openOrRecover(
         ?: return DatabaseOpen(first, recovered = false)
 
     // A failed close must not stop recovery, nor hide the original failure.
-    runCatching { close(first) }
+    runCatching { close(first) }.exceptionOrNull()?.let(failure::addSuppressed)
     if (!isUnopenable(failure)) throw failure
-    setAside()
+    try {
+        setAside()
+    } catch (e: Exception) {
+        failure.addSuppressed(e)
+        throw failure
+    }
 
     val second = build()
-    probe(second)
+    try {
+        probe(second)
+    } catch (e: Exception) {
+        // Closed here, or every retry would leave one more open database behind.
+        runCatching { close(second) }.exceptionOrNull()?.let(e::addSuppressed)
+        throw e
+    }
     return DatabaseOpen(second, recovered = true)
 }
 

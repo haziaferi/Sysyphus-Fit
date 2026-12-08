@@ -159,6 +159,32 @@ class BackupTest {
         }
         db.close()
     }
+
+    // A caller that catches BackupException must not crash on a file of the wrong shape.
+    @Test
+    fun aMalformedFileIsRefusedAsABackupException() = runTest {
+        val db = freshDb().also { seed(it) }
+        val before = exportBackup(db)
+        val head = "\"format\": \"$BACKUP_FORMAT\", \"version\": $BACKUP_VERSION, \"schema\": $SCHEMA_VERSION"
+        val dangling = before.replace("\"session_id\": \"S1\"", "\"session_id\": \"S9\"")
+        assertNotEquals(before, dangling)
+        for (wrong in listOf(
+            "[]",
+            "{\"format\": {}, \"version\": 3}",
+            "{\"format\": \"$BACKUP_FORMAT\", \"version\": \"x\", \"schema\": 3, \"tables\": {}}",
+            "{\"format\": \"$BACKUP_FORMAT\", \"version\": 3.5, \"schema\": 3, \"tables\": {}}",
+            "{$head, \"tables\": []}",
+            "{$head, \"tables\": {\"setting\": {}}}",
+            "{$head, \"tables\": {\"setting\": [1]}}",
+            "{$head, \"tables\": {\"setting\": [{\"key\": [1]}]}}",
+            // Sets and labels pointing at a session the file does not have.
+            dangling,
+        )) {
+            assertFailsWith<BackupException>(wrong.take(60)) { restoreBackup(db, wrong) }
+            assertEquals(before, exportBackup(db))
+        }
+        db.close()
+    }
 }
 
 /**
@@ -270,6 +296,53 @@ class CorruptionTest {
         File(file.path + "-wal" + UNOPENABLE_SUFFIX + 99).writeText("a journal, not the database")
         File(file.path + UNOPENABLE_SUFFIX + 42).writeText("newer")
         assertEquals(42L, newestSetAside(file.path))
+    }
+
+    // A database left behind without its journal would lose committed writes, or keep a half-written one.
+    @Test
+    fun aFailedSetAsideMovesTheJournalBack() {
+        val dir = Files.createTempDirectory("sisyphus").toFile().also { dirs += it }
+        val file = File(dir, DATABASE_NAME).apply { writeText("db") }
+        val wal = File(file.path + "-wal").apply { writeText("wal") }
+        // A non-empty directory where the database would go makes its rename fail on every platform.
+        File(file.path + UNOPENABLE_SUFFIX + 5).apply { mkdirs() }.resolve("x").writeText("x")
+
+        assertFailsWith<IllegalStateException> { setAsideDatabaseFiles(file.path, 5) }
+        assertEquals("wal", wal.readText())
+        assertFalse(File(wal.path + UNOPENABLE_SUFFIX + 5).exists())
+        assertEquals("db", file.readText())
+    }
+
+    @Test
+    fun aSecondFailedOpenClosesWhatItBuilt() {
+        val closed = mutableListOf<Int>()
+        var built = 0
+        val failure = assertFailsWith<IllegalStateException> {
+            openOrRecover(
+                build = { ++built },
+                probe = { error("will not open $it") },
+                close = { closed += it },
+                setAside = {},
+                isUnopenable = { true },
+            )
+        }
+        assertEquals("will not open 2", failure.message)
+        assertEquals(listOf(1, 2), closed)
+    }
+
+    @Test
+    fun aFailedSetAsideKeepsTheOriginalFailure() {
+        val failure = assertFailsWith<IllegalStateException> {
+            openOrRecover(
+                build = { 1 },
+                probe = { error("corrupt") },
+                close = {},
+                setAside = { error("could not set aside") },
+                isUnopenable = { true },
+            )
+        }
+        assertEquals("corrupt", failure.message)
+        assertEquals("could not set aside", failure.suppressedExceptions.single().message)
     }
 
     @Test

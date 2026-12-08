@@ -248,8 +248,9 @@ data class BodyMeasureEntity(
 )
 
 /**
- * Schema 3 (SPEC:R121): a day's steps from one source, ENTERED by the person (each entry adds to the day's row) or
- * counted by the SENSOR. Steps are never sessions.
+ * Schema 3 (SPEC:R121): a day's steps from one source, ENTERED by the person or counted by the SENSOR. Steps are never
+ * sessions. One row per day and source: the entry screen, still to come, must add to the day's row (an upsert), since a
+ * second plain insert breaks the unique index.
  */
 @Entity(tableName = "steps", indices = [Index(value = ["day", "source"], unique = true)])
 data class StepsEntity(

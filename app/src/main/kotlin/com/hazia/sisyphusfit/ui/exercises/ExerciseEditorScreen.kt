@@ -1,5 +1,6 @@
 package com.hazia.sisyphusfit.ui.exercises
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -23,6 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import com.hazia.sisyphusfit.R
 import com.hazia.sisyphusfit.core.Module
@@ -122,8 +126,11 @@ private fun SwitchLine(text: String, on: Boolean, onChange: (Boolean) -> Unit, t
  */
 @Composable
 fun ExerciseEditorScreen(ui: EditorUi, events: EditorEvents, modifier: Modifier = Modifier) {
+    // System Back asks like the header's arrow (SPEC:R102); an open sheet's own Back, registered later, comes first.
+    BackHandler(onBack = events::back)
     Box(modifier.fillMaxSize().background(Tokens.Colors.surfacePage)) {
-        Column(Modifier.fillMaxSize()) {
+        // The keyboard lifts the form and Save above it; TalkBack cannot leave an open sheet for the form behind it.
+        Column(Modifier.fillMaxSize().imePadding().semantics { if (ui.sheet != null) hideFromAccessibility() }) {
             HeaderRow(ui.title, clock = null, onBack = events::back, onFinish = null, modifier = Modifier.windowInsetsPadding(WindowInsets.statusBars))
             Column(
                 Modifier

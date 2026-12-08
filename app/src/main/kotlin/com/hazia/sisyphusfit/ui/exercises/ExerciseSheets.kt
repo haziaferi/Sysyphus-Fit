@@ -85,7 +85,11 @@ private val strong @Composable get() = Theme.type.body.copy(fontWeight = FontWei
 @Composable
 fun ColumnScope.KindSheet(picked: ExerciseKind?, onPick: (ExerciseKind) -> Unit) {
     SheetTitle("What kind of exercise?")
-    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(Theme.space.gap)) {
+    // Scrolls when the sheet is taller than the screen (landscape, font size 2.0).
+    Column(
+        Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).selectableGroup(),
+        verticalArrangement = Arrangement.spacedBy(Theme.space.gap),
+    ) {
         ExerciseKind.entries.forEach { kind ->
             val text = KindTexts.getValue(kind)
             Row(
@@ -168,7 +172,13 @@ fun ColumnScope.CategoriesSheet(
 fun ColumnScope.RestSheet(seconds: Int?, onPick: (Int?) -> Unit) {
     SheetTitle("Default rest")
     // A length outside the seven (one a backup brought) ticks none, rather than a wrong one (review L3).
-    OptionList(RestChoices.map(::restLabel), RestChoices.indexOf(seconds), onPick = { onPick(RestChoices[it]) })
+    OptionList(
+        RestChoices.map(::restLabel),
+        RestChoices.indexOf(seconds),
+        onPick = { onPick(RestChoices[it]) },
+        // Seven rows: in landscape they are taller than the screen.
+        modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+    )
     Spacer(Modifier.height(Theme.space.section))
 }
 

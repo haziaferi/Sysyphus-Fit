@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -221,6 +222,7 @@ fun TabBar(
             Modifier
                 .fillMaxWidth()
                 .testTag("tabbar")
+                .selectableGroup()
                 .semantics { this[ValleyCentre] = now.centre }
                 .drawBehind { drawValley(now, size.width, size.height, d) }
                 .padding(

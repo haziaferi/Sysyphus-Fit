@@ -80,8 +80,19 @@ class ShellViewModel(private val settings: Settings, private val setAsideStamp: 
     }
 
     // NonCancellable: Back right after "Step forward" ends this ViewModel; the choice is recorded all the same.
+    // A failed write leaves the choice screen up, so "Step forward" can be tapped again, rather than ending the app.
     fun choose(modules: Set<Module>) {
-        viewModelScope.launch { withContext(NonCancellable) { settings.chooseModules(modules) } }
+        viewModelScope.launch {
+            withContext(NonCancellable) {
+                try {
+                    settings.chooseModules(modules)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // Nothing was recorded, so the shell stays on Choose.
+                }
+            }
+        }
     }
 
     fun retry() {

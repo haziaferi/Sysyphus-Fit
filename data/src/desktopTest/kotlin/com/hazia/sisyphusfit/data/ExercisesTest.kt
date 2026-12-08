@@ -47,6 +47,16 @@ class ExercisesTest {
         assertEquals(1L, db.count("SELECT count(*) FROM logged_set"))
     }
 
+    // An archive landing between the editor's read and its save is not undone by the save.
+    @Test fun aSaveKeepsAnArchiveThatLandedAfterItsRead() = runBlocking {
+        val id = store.add("Dip", ExerciseKind.DYNAMIC, false, emptySet())
+        val stale = db.exerciseDao().byId(id)!!
+        store.archive(id)
+        db.exerciseDao().save(stale.copy(name = "Ring dip"), emptyList(), emptyList(), isNew = false)
+        assertTrue(db.exerciseDao().byId(id)!!.archived)
+        assertEquals("Ring dip", db.exerciseDao().byId(id)!!.name)
+    }
+
     @Test fun listIsByNameIgnoringCase() = runBlocking {
         listOf("bench", "Apple", "curl").forEach { store.add(it, ExerciseKind.DYNAMIC, false, emptySet()) }
         assertEquals(listOf("Apple", "bench", "curl"), store.active().first().map { it.name })

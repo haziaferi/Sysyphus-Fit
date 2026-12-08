@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,12 +45,16 @@ private val KNOB_INSET = 3.dp
 @Composable
 fun CheckBox(checked: Boolean, onChange: (Boolean) -> Unit, label: String, modifier: Modifier = Modifier) {
     val source = remember { MutableInteractionSource() }
-    Box(
-        modifier.minHit().semantics { contentDescription = label }
-            .toggleable(checked, interactionSource = source, indication = null, role = Role.Checkbox, onValueChange = onChange),
-        contentAlignment = Alignment.Center,
-    ) { CheckMark(checked, Modifier.stoneIndication(source, RoundedCornerShape(Tokens.Radius.box))) }
+    Box(modifier.toggleTarget(checked, onChange, label, Role.Checkbox, source), contentAlignment = Alignment.Center) {
+        CheckMark(checked, Modifier.stoneIndication(source, RoundedCornerShape(Tokens.Radius.box)))
+    }
 }
+
+// The whole hit area toggles and carries the name; the press is drawn on the control itself, by its caller.
+@Composable
+private fun Modifier.toggleTarget(checked: Boolean, onChange: (Boolean) -> Unit, label: String, role: Role, source: MutableInteractionSource) =
+    minHit().semantics { contentDescription = label }
+        .toggleable(checked, interactionSource = source, indication = null, role = role, onValueChange = onChange)
 
 /** The checkbox's box alone, for a surface that is itself the toggle (a module card): no target of its own. */
 @Composable
@@ -71,11 +76,7 @@ fun CheckMark(checked: Boolean, modifier: Modifier = Modifier) {
 @Composable
 fun Switch(checked: Boolean, onChange: (Boolean) -> Unit, label: String, modifier: Modifier = Modifier) {
     val source = remember { MutableInteractionSource() }
-    Box(
-        modifier.minHit().semantics { contentDescription = label }
-            .toggleable(checked, interactionSource = source, indication = null, role = Role.Switch, onValueChange = onChange),
-        contentAlignment = Alignment.Center,
-    ) {
+    Box(modifier.toggleTarget(checked, onChange, label, Role.Switch, source), contentAlignment = Alignment.Center) {
         Box(
             Modifier
                 .testTag("piece:switch")
@@ -100,7 +101,7 @@ fun Switch(checked: Boolean, onChange: (Boolean) -> Unit, label: String, modifie
 @Composable
 fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(Tokens.Radius.chip)
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEachIndexed { i, label ->
             val on = i == selected
             val body = Theme.type.body

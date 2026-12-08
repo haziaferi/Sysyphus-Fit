@@ -14,6 +14,7 @@ import com.hazia.sisyphusfit.data.DatabaseOpen
 import com.hazia.sisyphusfit.data.SisyphusDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.toList
@@ -112,6 +113,24 @@ class ShellViewModelTest {
 
     @Test fun nothingSetAsideTellsNothing() {
         assertEquals(ShellState.Choose, shown(ShellViewModel(container.settings) { null }))
+    }
+
+    // A write that fails (a full disk) leaves the choice up to tap again; it must not end the app.
+    @Test fun aFailedChoiceDoesNotCrash() {
+        val crashes = mutableListOf<Throwable>()
+        val before = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { _, e -> synchronized(crashes) { crashes += e } }
+        try {
+            val other = Room.inMemoryDatabaseBuilder<SisyphusDatabase>(app).build()
+            val vm = ShellViewModel(AppContainer({ DatabaseOpen(other, recovered = false) }).settings)
+            waitFor { vm.state.first { it == ShellState.Choose } }
+            other.close()
+            vm.choose(setOf(Module.STRENGTH))
+            runBlocking { delay(500) }
+        } finally {
+            Thread.setDefaultUncaughtExceptionHandler(before)
+        }
+        assertEquals(emptyList<Throwable>(), crashes)
     }
 
     // Back right after "Step forward" ends the ViewModel before the write lands; the choice must still be recorded.

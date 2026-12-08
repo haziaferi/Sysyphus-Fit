@@ -35,8 +35,14 @@ class AppContainer(
         }
     }
 
-    /** Reads the directory off the main thread. */
-    suspend fun setAsideStamp(): Long? = withContext(io) { setAsideStampOnDisk() }
+    /**
+     * Opens the database first: the open is what sets a damaged file aside, so reading the directory before it would
+     * miss the file set aside on this very launch (SPEC:R122). Reads the directory off the main thread.
+     */
+    suspend fun setAsideStamp(): Long? {
+        db()
+        return withContext(io) { setAsideStampOnDisk() }
+    }
 
     val settings = Settings(db, clock)
     val exercises = ExerciseStore(db, clock)

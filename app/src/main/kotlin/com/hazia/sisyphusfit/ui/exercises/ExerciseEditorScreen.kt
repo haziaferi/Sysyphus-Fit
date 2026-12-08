@@ -58,8 +58,14 @@ sealed interface EditorSheet {
     data class Categories(val all: List<Category>, val query: String) : EditorSheet
     data object Rest : EditorSheet
     data object Discard : EditorSheet
-    /** SPEC:R101: a logged exercise's type or per-side setting is about to change. */
-    data class Confirm(val name: String, val count: Int) : EditorSheet
+    /** SPEC:R101: a logged exercise's type or per-side setting is about to change to [change]. */
+    data class Confirm(val name: String, val count: Int, val change: PendingChange) : EditorSheet
+}
+
+/** SPEC:R101: the change a confirm sheet asks about, named in its question. */
+sealed interface PendingChange {
+    data class Kind(val kind: ExerciseKind) : PendingChange
+    data class Sided(val on: Boolean) : PendingChange
 }
 
 /**
@@ -223,7 +229,7 @@ fun ExerciseEditorScreen(ui: EditorUi, events: EditorEvents, modifier: Modifier 
                 )
                 EditorSheet.Rest -> RestSheet(ui.restSeconds, events::rest)
                 EditorSheet.Discard -> DiscardSheet(events::discard, events::closeSheet)
-                is EditorSheet.Confirm -> ConfirmSheet(sheet.name, sheet.count, events::confirm, events::closeSheet)
+                is EditorSheet.Confirm -> ConfirmSheet(sheet, events::confirm, events::closeSheet)
                 null -> Spacer(Modifier.heightIn(min = Theme.size.hit))
             }
         }

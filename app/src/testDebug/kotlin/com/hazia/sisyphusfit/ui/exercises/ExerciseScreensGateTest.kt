@@ -17,6 +17,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
@@ -98,6 +99,22 @@ class ExerciseScreensGateTest {
         ui = ui.copy(kind = ExerciseKind.ISOMETRIC, showPartialReps = false)
         rule.waitForIdle()
         rule.onNodeWithTag("field:partial", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    // SPEC:R101: the question names the change it asks about, and TalkBack hears what "Change" does.
+    @Test
+    fun theConfirmQuestionNamesTheChange() {
+        val type = EditorSheet.Confirm("Squat", 20, PendingChange.Kind(ExerciseKind.TIMED))
+        var ui by mutableStateOf(ExerciseSamples.loggedForm.copy(sheet = type))
+        rule.setContent { SisyphusTheme { ExerciseEditorScreen(ui, ExerciseSamples.NoEvents) } }
+        rule.mainClock.advanceTimeBy(1_000)
+        rule.onNodeWithText("Squat has 20 logged sets. Change it to Timed?").assertExists()
+        rule.onNodeWithText("Logged sets keep their numbers; the comparison skips them.").assertExists()
+        rule.onNode(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Change Squat to Timed"))).assertExists()
+        ui = ui.copy(sheet = type.copy(change = PendingChange.Sided(true)))
+        rule.onNodeWithText("Squat has 20 logged sets. Change it to counted per side?").assertExists()
+        ui = ui.copy(sheet = type.copy(count = 1, change = PendingChange.Sided(false)))
+        rule.onNodeWithText("Squat has 1 logged set. Change it to one count for both sides?").assertExists()
     }
 
     // Review L3: a rest length outside the seven, from a backup, ticks none of them.

@@ -328,3 +328,4 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-11-26 · R65 · changed · secondary buttons are round-ended pills (R112) · owner
 - 2026-11-26 · R100 · changed · rows laid out at their "Added" height (R111) · builder
 - 2026-12-08 · R87 · changed · start returns Started, Resumed or NeedsEndTime; a session kept for its note is never resumed · owner
+- 2026-12-08 · R101 · changed · one question per change, naming the new state; the line says the comparison skips logged sets; TalkBack names what "Change" does · owner

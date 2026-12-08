@@ -1960,17 +1960,19 @@ Shape, line, elevation and motion (the same at both densities):
 
 | Part | Wording |
 |---|---|
-| question | "Squat has 20 logged sets. Change its type?" with the exercise's name and count |
-| line | "Logged sets keep their numbers." |
-| buttons | "Change" and "Keep" |
+| question, type picked | "Squat has 20 logged sets. Change it to Timed?" with the exercise's name, count and the picked type's name |
+| question, per side turned on | "Squat has 20 logged sets. Change it to counted per side?" |
+| question, per side turned off | "Squat has 20 logged sets. Change it to one count for both sides?" |
+| line | "Logged sets keep their numbers; the comparison skips them." |
+| buttons | "Change" and "Keep"; TalkBack reads "Change" as "Change Squat to" and the new state |
 
-**Evidence:** Pattern 7.3 of the editor round, scored 2.93 against 2.91 for editable with no warning (`research/refs-2026-11-01/score/results.html`).
+**Evidence:** Pattern 7.3 of the editor round, scored 2.93 against 2.91 for editable with no warning (`research/refs-2026-11-01/score/results.html`). The wording: three independent design-critique passes (2026-12-08) found that one question for both controls asked about the type after a per-side switch, and that the line left out what the change costs.
 
-**Acceptance:** Switching the type of an exercise with logged sets shows the question, and "Keep" leaves the type unchanged; an Isometric exercise offers no partial-reps switch.
+**Acceptance:** Switching the type of an exercise with logged sets shows the question naming the picked type, and "Keep" leaves the type unchanged; switching its per-side setting shows the per-side question; an Isometric exercise offers no partial-reps switch.
 
-**Not:** Locked after the first logged set (settled 2026-10-30): a wrong type then needed a new exercise. Editable with no warning: one stray tap would change a logged exercise.
+**Not:** Locked after the first logged set (settled 2026-10-30): a wrong type then needed a new exercise. Editable with no warning: one stray tap would change a logged exercise. "Change how it's logged?": it names neither control. "Count it per side?" over "Keep": "Keep" then reads as keeping it per side.
 
-**Since:** 2026-11-26 · owner · agreed rewording
+**Since:** 2026-12-08 · owner · agreed rewording
 
 ### D-R102 · Editing an exercise
 
@@ -2240,7 +2242,7 @@ Shape, line, elevation and motion (the same at both densities):
 - R97 · Start's date line: On 2026-10-20 the line reads "Tuesday 20 October".
 - R99 · Where exercises are made and managed: The add sheet has no edit action; More lists the exercises grouped by module in R19's order, then "Other", then "Archived", the latest used first in each, each opening its editor; an exercise with no module is listed under "Other".
 - R100 · The add sheet: Tapping a row twice leaves every row's position unchanged; an exercise added before the sheet opened is not listed; opened from a Strength session, the sheet lists Strength's exercises at once, the last used first.
-- R101 · Changing an exercise's type: Switching the type of an exercise with logged sets shows the question, and "Keep" leaves the type unchanged; an Isometric exercise offers no partial-reps switch.
+- R101 · Changing an exercise's type: Switching the type of an exercise with logged sets shows the question naming the picked type, and "Keep" leaves the type unchanged; switching its per-side setting shows the per-side question; an Isometric exercise offers no partial-reps switch.
 - R102 · Editing an exercise: Saving "plank" beside "Plank" shows the refusal; an archived exercise moves to "Archived" with its sets kept in History, and "Bring it back" there returns it to its group; saving "Plank" while "Plank" is archived offers "Bring it back", and taking it lists the exercise again with its sets.
 - R103 · Exercise editor fields: Plank can be made with 60 s rest, a note and the category "core", and the session shows its note; a new exercise's rest reads "Default".
 - R104 · How the type is chosen in the editor: "New exercise" opens the type sheet before the form, and the form shows the picked type with "Change".

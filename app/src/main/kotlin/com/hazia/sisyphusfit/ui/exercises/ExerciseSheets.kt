@@ -59,9 +59,15 @@ fun restLabel(seconds: Int?): String = when {
     else -> "$seconds s"
 }
 
+/** SPEC:R101: the new state, as the question and the "Change" button's spoken name say it. */
+private fun PendingChange.target(): String = when (this) {
+    is PendingChange.Kind -> KindTexts.getValue(kind).name
+    is PendingChange.Sided -> if (on) "counted per side" else "one count for both sides"
+}
+
 /** SPEC:R101: the question before a logged exercise's type or per-side setting changes. */
-fun confirmQuestion(name: String, count: Int): String =
-    "$name has $count logged ${if (count == 1) "set" else "sets"}. Change its type?"
+fun confirmQuestion(sheet: EditorSheet.Confirm): String =
+    "${sheet.name} has ${sheet.count} logged ${if (sheet.count == 1) "set" else "sets"}. Change it to ${sheet.change.target()}?"
 
 @Composable
 private fun SheetTitle(text: String) {
@@ -193,11 +199,19 @@ fun ColumnScope.DiscardSheet(onDiscard: () -> Unit, onKeep: () -> Unit) {
 
 /** SPEC:R101: asked before a logged exercise's type or per-side setting changes; keeping is the main action. */
 @Composable
-fun ColumnScope.ConfirmSheet(name: String, count: Int, onChange: () -> Unit, onKeep: () -> Unit) {
-    SheetTitle(confirmQuestion(name, count))
-    StoneText("Logged sets keep their numbers.", style = Theme.type.body.copy(color = Tokens.Colors.inkSecondary))
+fun ColumnScope.ConfirmSheet(sheet: EditorSheet.Confirm, onChange: () -> Unit, onKeep: () -> Unit) {
+    SheetTitle(confirmQuestion(sheet))
+    StoneText(
+        "Logged sets keep their numbers; the comparison skips them.",
+        style = Theme.type.body.copy(color = Tokens.Colors.inkSecondary),
+    )
     Spacer(Modifier.height(Theme.space.gap))
-    Pill("Change", onClick = onChange, modifier = Modifier.testTag("confirm-change"))
+    Pill(
+        "Change",
+        onClick = onChange,
+        modifier = Modifier.testTag("confirm-change"),
+        description = "Change ${sheet.name} to ${sheet.change.target()}",
+    )
     Spacer(Modifier.height(Theme.space.section))
     SheetAction("Keep", onKeep)
 }

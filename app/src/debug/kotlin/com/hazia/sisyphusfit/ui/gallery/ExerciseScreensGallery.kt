@@ -39,6 +39,7 @@ import com.hazia.sisyphusfit.ui.AppTabs
 import com.hazia.sisyphusfit.ui.exercises.EditorEvents
 import com.hazia.sisyphusfit.ui.exercises.EditorSheet
 import com.hazia.sisyphusfit.ui.exercises.EditorUi
+import com.hazia.sisyphusfit.ui.exercises.PendingChange
 import com.hazia.sisyphusfit.ui.exercises.ExerciseEditorScreen
 import com.hazia.sisyphusfit.ui.exercises.ExerciseListScreen
 import com.hazia.sisyphusfit.ui.exercises.ExerciseListUi
@@ -90,7 +91,7 @@ object ExerciseSamples {
     )
 
     val Pages = listOf(
-        "List", "Empty", "Undo", "New", "Logged", "Name taken", "Archived name", "Type", "Categories", "Rest", "Discard", "Confirm",
+        "List", "Empty", "Undo", "New", "Logged", "Name taken", "Archived name", "Type", "Categories", "Rest", "Discard", "Confirm", "Confirm sides",
     )
 
     private fun formFor(page: String): EditorUi = when (page) {
@@ -102,7 +103,8 @@ object ExerciseSamples {
         "Categories" -> loggedForm.copy(sheet = EditorSheet.Categories(categories, "co"))
         "Rest" -> loggedForm.copy(sheet = EditorSheet.Rest)
         "Discard" -> loggedForm.copy(sheet = EditorSheet.Discard)
-        "Confirm" -> loggedForm.copy(sheet = EditorSheet.Confirm("Squat", 20))
+        "Confirm" -> loggedForm.copy(sheet = EditorSheet.Confirm("Squat", 20, PendingChange.Kind(ExerciseKind.TIMED)))
+        "Confirm sides" -> loggedForm.copy(sheet = EditorSheet.Confirm("Squat", 20, PendingChange.Sided(false)))
         else -> error(page)
     }
 
@@ -163,19 +165,16 @@ private class TryEditor(start: EditorUi, private val leave: () -> Unit, private 
     var ui by mutableStateOf(start)
     private val initial = start
     private var all = ExerciseSamples.categories
-    private var pendingKind: ExerciseKind? = null
-    private var pendingSided: Boolean? = null
     private val logged = start.canArchive
 
+    private fun ask(change: PendingChange) { ui = ui.copy(sheet = EditorSheet.Confirm(initial.name, 20, change)) }
     override fun name(value: String) { ui = ui.copy(name = value, nameError = null, bringBackId = null) }
     override fun changeKind() { ui = ui.copy(sheet = EditorSheet.Kind) }
     override fun pickKind(kind: ExerciseKind) {
-        if (logged && kind != initial.kind) { pendingKind = kind; ui = ui.copy(sheet = EditorSheet.Confirm(initial.name, 20)) }
+        if (logged && kind != initial.kind) ask(PendingChange.Kind(kind))
         else ui = ui.copy(kind = kind, showPartialReps = ui.showPartialReps && kind == ExerciseKind.DYNAMIC, sheet = null)
     }
-    override fun sided(on: Boolean) {
-        if (logged) { pendingSided = on; ui = ui.copy(sheet = EditorSheet.Confirm(initial.name, 20)) } else ui = ui.copy(sided = on)
-    }
+    override fun sided(on: Boolean) { if (logged) ask(PendingChange.Sided(on)) else ui = ui.copy(sided = on) }
     override fun partial(on: Boolean) { ui = ui.copy(showPartialReps = on) }
     override fun module(module: Module) { ui = ui.copy(modules = if (module in ui.modules) ui.modules - module else ui.modules + module) }
     override fun openCategories() { ui = ui.copy(sheet = EditorSheet.Categories(all, "")) }
@@ -196,11 +195,14 @@ private class TryEditor(start: EditorUi, private val leave: () -> Unit, private 
     override fun archive() = archived()
     override fun back() { if (ui.copy(sheet = null) != initial.copy(sheet = null)) ui = ui.copy(sheet = EditorSheet.Discard) else leave() }
     override fun bringBack(id: String) = leave()
-    override fun closeSheet() { pendingKind = null; pendingSided = null; ui = ui.copy(sheet = null) }
+    override fun closeSheet() { ui = ui.copy(sheet = null) }
     override fun discard() = leave()
     override fun confirm() {
-        pendingKind?.let { k -> ui = ui.copy(kind = k, showPartialReps = ui.showPartialReps && k == ExerciseKind.DYNAMIC) }
-        pendingSided?.let { s -> ui = ui.copy(sided = s) }
+        when (val c = (ui.sheet as? EditorSheet.Confirm)?.change) {
+            is PendingChange.Kind -> ui = ui.copy(kind = c.kind, showPartialReps = ui.showPartialReps && c.kind == ExerciseKind.DYNAMIC)
+            is PendingChange.Sided -> ui = ui.copy(sided = c.on)
+            null -> Unit
+        }
         closeSheet()
     }
 }

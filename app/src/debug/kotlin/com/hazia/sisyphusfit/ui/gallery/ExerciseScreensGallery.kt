@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -116,7 +117,8 @@ object ExerciseSamples {
                     ExerciseListScreen(ui, {}, {}, {}, {}, {}, Modifier.weight(1f))
                     TabBar(AppTabs, 3, {})
                 }
-                else -> ExerciseEditorScreen(formFor(page), NoEvents)
+                // Keyed so each page opens fresh: focus the name box took on "Name taken" stays behind otherwise.
+                else -> key(page) { ExerciseEditorScreen(formFor(page), NoEvents) }
             }
         }
     }

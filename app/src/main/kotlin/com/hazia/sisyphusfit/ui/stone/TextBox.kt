@@ -13,6 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -31,7 +33,7 @@ import com.hazia.sisyphusfit.ui.theme.sisifo
  * A text box: its [label] above, then a flat row's outline (`elevation.edge-inset`, `WornShape`) holding the text in
  * body type, [hint] in `ink.secondary` while it is empty. With [singleLine] false it grows with its text and never
  * scrolls inside (SPEC:R109). [error] shows under it with the info mark and weight 500 as cues besides colour, and is
- * read with the box (SPEC:R53). Its focus shows on the outline (SPEC:R127).
+ * read with the box (SPEC:R53). Its focus shows on the outline (SPEC:R127); [focus] lets the screen move focus to it.
  */
 @Composable
 fun TextBox(
@@ -42,6 +44,7 @@ fun TextBox(
     modifier: Modifier = Modifier,
     singleLine: Boolean = true,
     error: String? = null,
+    focus: FocusRequester? = null,
 ) {
     val source = remember { MutableInteractionSource() }
     val body = Theme.type.body.copy(color = Tokens.Colors.inkPrimary)
@@ -53,6 +56,7 @@ fun TextBox(
             onValueChange = onChange,
             modifier = Modifier
                 .fillMaxWidth()
+                .then(if (focus != null) Modifier.focusRequester(focus) else Modifier)
                 .semantics {
                     contentDescription = label
                     if (error != null) error(error)

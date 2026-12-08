@@ -28,13 +28,13 @@ class SessionsTest {
     @Test fun startCountsOnTheLocalDayOfItsZone() = runBlocking {
         time.now = 1_761_692_400_000 // 2025-10-28T23:00Z, already the 29th in Rome
         time.zone = "Europe/Rome"
-        store.start()
+        store.start().id
         assertEquals("2025-10-29", store.open().first()!!.session.day)
     }
 
     @Test fun dayDoesNotMoveWhenTheZoneChanges() = runBlocking {
         time.now = 1_761_692_400_000
-        val id = store.start()
+        val id = store.start().id
         time.zone = "America/New_York"
         time.now += 60_000
         store.finish(id)
@@ -44,16 +44,29 @@ class SessionsTest {
     // M3 (a): a second start (a double tap, a race with resume) resumes the open session instead of failing.
     @Test fun startingWhileOneIsOpenResumesIt() = runBlocking {
         val first = store.start()
+        assertEquals(StartResult.Started::class, first::class)
         time.now += 60_000
-        assertEquals(first, store.start(activity = "walk"))
+        assertEquals(StartResult.Resumed(first.id), store.start(activity = "walk"))
         assertEquals(1L, db.count("SELECT count(*) FROM session"))
         assertNull(store.open().first()!!.session.activity)
+    }
+
+    // SPEC:R87 "Not": Monday's session kept for its note is never resumed on Tuesday, or it would take Tuesday's sets.
+    @Test fun anIdleSessionKeptForItsNoteIsNotResumed() = runBlocking {
+        time.zone = "UTC"
+        db.execute(
+            "INSERT INTO session (id, routine_id, activity, started_at, ended_at, zone, day, state, intensity, seconds, note) " +
+                "VALUES ('noted', NULL, NULL, $TUE_1900, NULL, 'UTC', '2025-10-28', 'OPEN', NULL, NULL, 'knee felt fine')",
+        )
+        time.now = TUE_1900 + 23 * HOUR
+        assertEquals(StartResult.NeedsEndTime("noted"), store.start())
+        assertEquals(1L, db.count("SELECT count(*) FROM session"))
     }
 
     @Test fun setsTakeTheNextPositionInTheSession() = runBlocking {
         val a = exercise("Squat")
         val b = exercise("Row")
-        val s = store.start()
+        val s = store.start().id
         listOf(a, b, a).forEach { store.logSet(s, it, SetValues(reps = 5)) }
         assertEquals(listOf(0, 1, 2), store.sets(s).first().map { it.position })
     }
@@ -61,7 +74,7 @@ class SessionsTest {
     // SPEC:R121: a set keeps the type its exercise had when it was logged; changing the type later (R101) leaves it.
     @Test fun aSetKeepsTheTypeItWasLoggedUnder() = runBlocking {
         val ex = exercise("Hollow hold")
-        val s = store.start()
+        val s = store.start().id
         store.logSet(s, ex, SetValues(reps = 5))
         exercises.update(exercises.active().first().single().copy(kind = ExerciseKind.ISOMETRIC))
         store.logSet(s, ex, SetValues(seconds = 30))
@@ -69,7 +82,7 @@ class SessionsTest {
     }
 
     @Test fun partialRepsStayTheirOwnCount() = runBlocking {
-        val s = store.start()
+        val s = store.start().id
         store.logSet(s, exercise(), SetValues(reps = 7, partialReps = 1))
         val row = store.sets(s).first().single()
         assertEquals(7 to 1, row.reps to row.partialReps)
@@ -83,7 +96,7 @@ class SessionsTest {
 
     // The app killed mid-session: a new store on the same file finds the session and its sets.
     @Test fun openSessionResumesWithItsSets() = runBlocking {
-        val s = store.start()
+        val s = store.start().id
         store.logSet(s, exercise(), SetValues(reps = 5, weightGrams = 60_000))
         val again = temp.reopen()
         try {
@@ -97,7 +110,7 @@ class SessionsTest {
 
     @Test fun finishedSessionIsNoLongerOpenAndTakesNoSets() {
         val (s, ex) = runBlocking {
-            val s = store.start()
+            val s = store.start().id
             val ex = exercise()
             store.finish(s)
             s to ex
@@ -108,7 +121,7 @@ class SessionsTest {
     }
 
     @Test fun stoppedEarlyKeepsOnlyDoneSets() = runBlocking {
-        val s = store.start()
+        val s = store.start().id
         store.logSet(s, exercise(), SetValues(reps = 5))
         time.now = 9_000
         store.finish(s, stoppedEarly = true)
@@ -119,7 +132,7 @@ class SessionsTest {
 
     // SPEC:R96: "End/Save" the next morning ends the session at its last set, not at the tap.
     @Test fun endAndSaveEndsAtTheLastSet() = runBlocking {
-        val s = store.start()
+        val s = store.start().id
         time.now = 1_000_000
         store.logSet(s, exercise(), SetValues(reps = 5))
         time.now = 1_000_000 + 14 * HOUR
@@ -131,7 +144,7 @@ class SessionsTest {
     // SPEC:R96: a session without sets (a walk) ends at the time the person gives, never at its start.
     @Test fun aSessionWithoutSetsEndsAtTheTimeGiven() = runBlocking {
         time.now = 1_000_000
-        val s = store.start(activity = "Walk")
+        val s = store.start(activity = "Walk").id
         time.now += 10 * HOUR
         store.endAndSave(s, askedEnd = 1_000_000 + HOUR / 2)
         val row = db.floorDao().sessionsBetween("0000-01-01", "9999-12-31").single()
@@ -139,7 +152,7 @@ class SessionsTest {
     }
 
     @Test fun anEndBeforeTheStartIsRefused() {
-        val s = runBlocking { time.now = 1_000_000; store.start(activity = "Walk") }
+        val s = runBlocking { time.now = 1_000_000; store.start(activity = "Walk").id }
         assertFailsWith<IllegalArgumentException> { runBlocking { store.endAndSave(s, askedEnd = 999_999) } }
         assertEquals("OPEN", runBlocking { store.open().first()!!.session.state })
     }
@@ -148,7 +161,7 @@ class SessionsTest {
     @Test fun anIdleSessionFromAnEarlierDayIsClosedAtItsLastSet() = runBlocking {
         time.zone = "UTC"
         time.now = TUE_1900
-        val s = store.start()
+        val s = store.start().id
         time.now = TUE_1900 + 10 * MINUTE
         store.logSet(s, exercise(), SetValues(reps = 5))
         time.now = TUE_1900 + 14 * HOUR
@@ -161,7 +174,7 @@ class SessionsTest {
     @Test fun aSessionStillGoingPastMidnightStaysOpen() = runBlocking {
         time.zone = "UTC"
         time.now = TUE_1900 + 4 * HOUR + 30 * MINUTE
-        store.start()
+        store.start().id
         time.now = TUE_1900 + 5 * HOUR + 5 * MINUTE
         store.logSet(store.open().first()!!.session.id, exercise(), SetValues(reps = 5))
         time.now = TUE_1900 + 5 * HOUR + 15 * MINUTE
@@ -173,7 +186,7 @@ class SessionsTest {
     @Test fun aSessionIdleSinceTheMorningIsClosedInTheEvening() = runBlocking {
         time.zone = "UTC"
         time.now = TUE_1900 - 12 * HOUR
-        store.logSet(store.start(), exercise(), SetValues(reps = 5))
+        store.logSet(store.start().id, exercise(), SetValues(reps = 5))
         time.now = TUE_1900 - 1 * HOUR
         assertEquals(true, store.closeIfIdle())
         assertNull(store.open().first())
@@ -184,7 +197,7 @@ class SessionsTest {
     @Test fun aSessionWithNothingLoggedIsDroppedAfterThreeHours() = runBlocking {
         time.zone = "UTC"
         time.now = TUE_1900
-        store.start(activity = "Walk")
+        store.start(activity = "Walk").id
         time.now = TUE_1900 + 3 * HOUR + MINUTE
         assertEquals(true, store.closeIfIdle())
         assertEquals(0L, db.count("SELECT count(*) FROM session"))
@@ -193,7 +206,7 @@ class SessionsTest {
     @Test fun aSessionWithNothingLoggedStaysWithinThreeHours() = runBlocking {
         time.zone = "UTC"
         time.now = TUE_1900
-        store.start(activity = "Walk")
+        store.start(activity = "Walk").id
         time.now = TUE_1900 + 2 * HOUR
         assertEquals(false, store.closeIfIdle())
         assertEquals("OPEN", store.open().first()!!.session.state)
@@ -260,7 +273,7 @@ class SessionsTest {
     @Test fun endAndSaveEndsAtTheLastTrackPoint() = runBlocking {
         time.zone = "UTC"
         time.now = TUE_1900
-        val s = store.start()
+        val s = store.start().id
         time.now = TUE_1900 + 10 * MINUTE
         store.logSet(s, exercise(), SetValues(reps = 5))
         db.execute("INSERT INTO track_point VALUES ('T1', '$s', ${TUE_1900 + HOUR}, 419028000, 124964000, NULL, 5, 0)")
@@ -273,10 +286,10 @@ class SessionsTest {
     @Test fun startingClosesAnIdleSessionFirst() = runBlocking {
         time.zone = "UTC"
         time.now = TUE_1900
-        val old = store.start()
+        val old = store.start().id
         store.logSet(old, exercise(), SetValues(reps = 5))
         time.now = TUE_1900 + 4 * HOUR
-        val fresh = store.start()
+        val fresh = store.start().id
         assertEquals(true, fresh != old)
         assertEquals(1L, db.count("SELECT count(*) FROM session WHERE state = 'STOPPED_EARLY'"))
     }
@@ -285,7 +298,7 @@ class SessionsTest {
     @Test fun exactlyThreeHoursIdleStaysOpen() = runBlocking {
         time.zone = "UTC"
         time.now = TUE_1900
-        store.logSet(store.start(), exercise(), SetValues(reps = 5))
+        store.logSet(store.start().id, exercise(), SetValues(reps = 5))
         time.now = TUE_1900 + 5 * HOUR
         store.logSet(store.open().first()!!.session.id, exercise("Row"), SetValues(reps = 5))
         time.now += 3 * HOUR
@@ -296,7 +309,7 @@ class SessionsTest {
     @Test fun everyIdleOpenSessionIsClosed() = runBlocking {
         time.zone = "UTC"
         time.now = TUE_1900
-        val old = store.start()
+        val old = store.start().id
         store.logSet(old, exercise(), SetValues(reps = 5))
         db.execute(
             "INSERT INTO session (id, routine_id, activity, started_at, ended_at, zone, day, state, intensity, note) " +
@@ -309,7 +322,7 @@ class SessionsTest {
     }
 
     @Test fun anEndInTheFutureIsRefused() {
-        val s = runBlocking { time.now = 1_000_000; store.start(activity = "Walk") }
+        val s = runBlocking { time.now = 1_000_000; store.start(activity = "Walk").id }
         time.now = 2_000_000
         assertFailsWith<IllegalArgumentException> { runBlocking { store.endAndSave(s, askedEnd = 2_000_001) } }
     }
@@ -317,14 +330,14 @@ class SessionsTest {
     // SPEC:R67: last time is the last session that logged the exercise under its current type, so reps never face seconds.
     @Test fun lastSetsAreThoseOfTheExercisesCurrentType() = runBlocking {
         val ex = exercise("Hollow hold")
-        val a = store.start()
+        val a = store.start().id
         store.logSet(a, ex, SetValues(reps = 8))
         store.finish(a)
         time.now += 1_000
         exercises.update(exercises.active().first().single().copy(kind = ExerciseKind.ISOMETRIC))
         assertEquals(emptyList(), store.lastSets(ex))
 
-        val b = store.start()
+        val b = store.start().id
         store.logSet(b, ex, SetValues(seconds = 30))
         store.finish(b)
         time.now += 1_000
@@ -335,12 +348,12 @@ class SessionsTest {
 
     @Test fun lastSetsComeFromTheLastClosedSession() = runBlocking {
         val ex = exercise()
-        val a = store.start()
+        val a = store.start().id
         store.logSet(a, ex, SetValues(reps = 5))
         store.logSet(a, ex, SetValues(reps = 4))
         store.finish(a)
         time.now += 1_000
-        val b = store.start()
+        val b = store.start().id
         store.logSet(b, ex, SetValues(reps = 6))
         assertEquals(listOf(5, 4), store.lastSets(ex).map { it.reps })
     }

@@ -327,3 +327,4 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-11-26 · R112 · kind · Q → D: round-ended action pills, 8 dp choices · owner
 - 2026-11-26 · R65 · changed · secondary buttons are round-ended pills (R112) · owner
 - 2026-11-26 · R100 · changed · rows laid out at their "Added" height (R111) · builder
+- 2026-12-08 · R87 · changed · start returns Started, Resumed or NeedsEndTime; a session kept for its note is never resumed · owner

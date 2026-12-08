@@ -19,10 +19,14 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.hideFromAccessibility
@@ -119,6 +123,25 @@ private fun SwitchLine(text: String, on: Boolean, onChange: (Boolean) -> Unit, t
 }
 
 /**
+ * The name box and, for an archived clash, "Bring it back" (SPEC:R102). An error that appears, as when Save is refused
+ * for the name, moves focus to the box, so TalkBack reads the box with its error once (SPEC:R53, review L1); one already
+ * showing when the screen opens does not.
+ */
+@Composable
+private fun NameField(ui: EditorUi, events: EditorEvents) {
+    val focus = remember { FocusRequester() }
+    var errorBefore by remember { mutableStateOf(ui.nameError) }
+    LaunchedEffect(ui.nameError) {
+        if (ui.nameError != null && errorBefore == null) focus.requestFocus()
+        errorBefore = ui.nameError
+    }
+    Column(Modifier.testTag("field:name"), verticalArrangement = Arrangement.spacedBy(Theme.space.gap)) {
+        TextBox(ui.name, events::name, label = "Name", hint = "Its name", error = ui.nameError, focus = focus)
+        ui.bringBackId?.let { id -> Pill("Bring it back", onClick = { events.bringBack(id) }) }
+    }
+}
+
+/**
  * The exercise editor (SPEC:R102-R109), top to bottom: name, the type as a plain line with "Change" (SPEC:R104), per
  * side, partial reps on Dynamic only (SPEC:R101), modules as chips (SPEC:R105), categories (SPEC:R106), the default
  * rest (SPEC:R108), notes (SPEC:R109), then "Archive" last and apart (SPEC:R129); "Save" is the main bar. The body
@@ -140,10 +163,7 @@ fun ExerciseEditorScreen(ui: EditorUi, events: EditorEvents, modifier: Modifier 
                     .padding(horizontal = Theme.space.gutter),
                 verticalArrangement = Arrangement.spacedBy(Theme.space.section),
             ) {
-                Column(Modifier.testTag("field:name"), verticalArrangement = Arrangement.spacedBy(Theme.space.gap)) {
-                    TextBox(ui.name, events::name, label = "Name", hint = "Its name", error = ui.nameError)
-                    ui.bringBackId?.let { id -> Pill("Bring it back", onClick = { events.bringBack(id) }) }
-                }
+                NameField(ui, events)
                 Row(
                     Modifier.testTag("field:kind").fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(Theme.space.gap),

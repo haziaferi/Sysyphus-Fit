@@ -9,6 +9,11 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -37,6 +42,8 @@ class ExerciseScreensGateTest {
 
     private fun dp(px: Float) = with(rule.density) { px.toDp() }
 
+    private fun nameBox() = rule.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("field:name")))
+
     // SPEC:R107: at 384 dp and font size 1.0, every field of a new form starts within 46 dp of the first screen.
     @Test
     fun everyFieldOfANewFormStartsWithin46dp() {
@@ -46,6 +53,25 @@ class ExerciseScreensGateTest {
             val top = rule.onNodeWithTag("field:$f", useUnmergedTree = true).getUnclippedBoundsInRoot().top
             assertTrue("$f starts at $top, the first screen ends at ${scroll.bottom}", top <= scroll.bottom + 46.dp)
         }
+    }
+
+    // SPEC:R53: a Save refused for its name moves focus to the name box, where TalkBack reads its error; an error already
+    // showing when the screen opens leaves focus alone.
+    @Test
+    fun aNameErrorThatAppearsTakesFocusToTheBox() {
+        var ui by mutableStateOf(ExerciseSamples.newForm.copy(name = "plank"))
+        rule.setContent { SisyphusTheme { ExerciseEditorScreen(ui, ExerciseSamples.NoEvents) } }
+        nameBox().assertIsNotFocused()
+        ui = ui.copy(nameError = "You already have an exercise called Plank.")
+        nameBox().assertIsFocused()
+    }
+
+    @Test
+    fun anErrorShowingAtOpenLeavesFocusAlone() {
+        rule.setContent {
+            SisyphusTheme { ExerciseEditorScreen(ExerciseSamples.newForm.copy(nameError = "You already have an exercise called Plank."), ExerciseSamples.NoEvents) }
+        }
+        nameBox().assertIsNotFocused()
     }
 
     // SPEC:R129: Archive is the form's last control, at least 16 dp from the main bar's zone.

@@ -50,8 +50,8 @@ abstract class SessionDao {
     abstract fun sets(sessionId: String): Flow<List<LoggedSetEntity>>
 
     // The same session open() resumes, should a restored backup have brought two.
-    @Query("SELECT id FROM session WHERE state = 'OPEN' ORDER BY started_at DESC, id DESC LIMIT 1")
-    protected abstract suspend fun openId(): String?
+    @Query("SELECT * FROM session WHERE state = 'OPEN' ORDER BY started_at DESC, id DESC LIMIT 1")
+    protected abstract suspend fun openRow(): SessionEntity?
 
     @Query("SELECT state FROM session WHERE id = :sessionId")
     protected abstract suspend fun stateOf(sessionId: String): String?
@@ -66,13 +66,15 @@ abstract class SessionDao {
     protected abstract suspend fun close(sessionId: String, endedAt: Long, state: String)
 
     /**
-     * Closes or drops the sessions idle at [now] (SPEC:R87), then starts [row] unless a session is still open, and returns
-     * the open one: resume (GL1) never chooses between two.
+     * Closes or drops the sessions idle at [now] (SPEC:R87), then starts [row] unless a session is still open. An open one
+     * still in use is resumed; one left idle but kept for its note, intensity or labels is never resumed, since it would
+     * take today's sets: it waits for the resume card to ask when it ended (SPEC:R96). Resume (GL1) never chooses between two.
      */
     @Transaction
-    open suspend fun start(row: SessionEntity, now: Long, idleMs: Long): String {
+    open suspend fun start(row: SessionEntity, now: Long, idleMs: Long): StartResult {
         closeIfIdle(now, idleMs)
-        return openId() ?: row.id.also { insert(row) }
+        val open = openRow() ?: return StartResult.Started(row.id.also { insert(row) })
+        return if (idle(lastMoment(open.id) ?: open.startedAt, now, idleMs)) StartResult.NeedsEndTime(open.id) else StartResult.Resumed(open.id)
     }
 
     @Query("SELECT kind FROM exercise WHERE id = :exerciseId")
@@ -138,8 +140,7 @@ abstract class SessionDao {
         var changed = false
         for (s in allOpen()) {
             val last = lastMoment(s.id)
-            val since = last ?: s.startedAt
-            if (since != null && now - since <= idleMs) continue
+            if (!idle(last ?: s.startedAt, now, idleMs)) continue
             when {
                 last != null -> close(s.id, last, "STOPPED_EARLY")
                 s.seconds != null && s.startedAt != null -> close(s.id, minOf(s.startedAt + s.seconds * 1000L, now), "STOPPED_EARLY")
@@ -153,6 +154,21 @@ abstract class SessionDao {
 
     private suspend fun checkOpen(sessionId: String) =
         check(stateOf(sessionId) == "OPEN") { "session $sessionId is not open" }
+
+    /** Idle when nothing happened in the last [idleMs], counted [since] its last moment; with no moment at all, idle. */
+    private fun idle(since: Long?, now: Long, idleMs: Long) = since == null || now - since > idleMs
+}
+
+/** What starting did (SPEC:R87); [id] is the session the screen goes on with, or asks about. */
+sealed interface StartResult {
+    val id: String
+
+    data class Started(override val id: String) : StartResult
+
+    data class Resumed(override val id: String) : StartResult
+
+    /** An idle session kept for its note, intensity or labels: the resume card asks when it ended first (SPEC:R96). */
+    data class NeedsEndTime(override val id: String) : StartResult
 }
 
 /** How long a session may sit with nothing new before Start closes or drops it (SPEC:R96). */
@@ -160,10 +176,11 @@ private const val IDLE_MS = 3 * 60 * 60 * 1000L
 
 class SessionStore(private val db: Db, private val clock: WallClock) {
     /**
-     * Starts a session now, or returns the one already open; it counts on the local day it starts, in the zone it starts in
-     * (FA13). An idle open session is closed or dropped first, so only one still in use is resumed (SPEC:R87).
+     * Starts a session now, or resumes the one already open; it counts on the local day it starts, in the zone it starts in
+     * (FA13). An idle open session is closed or dropped first, so only one still in use is resumed (SPEC:R87); one kept for
+     * its note comes back as [StartResult.NeedsEndTime].
      */
-    suspend fun start(routineId: String? = null, activity: String? = null): String {
+    suspend fun start(routineId: String? = null, activity: String? = null): StartResult {
         val now = clock.now()
         val zone = clock.zone()
         val id = Ids.ulid(now)

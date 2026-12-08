@@ -1714,15 +1714,15 @@ Shape, line, elevation and motion (the same at both densities):
 
 ### D-R87 · Starting while a session is open
 
-**Rule:** Starting a session while one is open resumes it instead of failing: `SessionStore.start` returns the open session's id and adds nothing. A session left idle is closed first, or dropped when nothing was logged in it, as R96 says, so only one still in use is resumed. A database rule allowing only one open session (a partial unique index) waits for the backup plan's schema, where a restore that brings two is settled.
+**Rule:** Starting a session while one is open resumes it instead of failing: `SessionStore.start` returns `Resumed` with the open session's id and adds nothing, or `Started` with a new one. A session left idle is closed first, or dropped when nothing was logged in it, as R96 says, so only one still in use is resumed; one R96 keeps for its note, intensity or labels comes back as `NeedsEndTime`, and the resume card asks when it ended before anything starts. A database rule allowing only one open session (a partial unique index) waits for the backup plan's schema, where a restore that brings two is settled.
 
 **Evidence:** `closeIfIdle`, run by Start when it opens and by `SessionStore.start` before it starts or resumes (`SessionsTest.startingClosesAnIdleSessionFirst`); `SessionsTest` and `StartViewModelTest` (2026-11-26).
 
-**Acceptance:** `startingWhileOneIsOpenResumesIt` passes; it was red on the old refusal.
+**Acceptance:** `startingWhileOneIsOpenResumesIt` passes; it was red on the old refusal. `anIdleSessionKeptForItsNoteIsNotResumed` passes.
 
 **Not:** Resuming an idle session: a morning's session would take the evening's sets, and one from an earlier day would count today's sets on that day (R30).
 
-**Since:** 2026-11-26 · owner · agreed rewording
+**Since:** 2026-12-08 · owner · agreed rewording
 
 ### D-R88 · Tab screens at larger font sizes
 

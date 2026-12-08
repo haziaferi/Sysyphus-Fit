@@ -14,6 +14,7 @@ import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -101,14 +102,17 @@ class ExerciseScreensGateTest {
         rule.onNodeWithTag("field:partial", useUnmergedTree = true).assertDoesNotExist()
     }
 
-    // SPEC:R101: the question names the change it asks about, and TalkBack hears what "Change" does.
+    // SPEC:R101: the question names the change it asks about, and TalkBack hears what "Change" does. TalkBack announces
+    // the question as the sheet opens (its pane title) and finds it by heading.
     @Test
     fun theConfirmQuestionNamesTheChange() {
         val type = EditorSheet.Confirm("Squat", 20, PendingChange.Kind(ExerciseKind.TIMED))
         var ui by mutableStateOf(ExerciseSamples.loggedForm.copy(sheet = type))
         rule.setContent { SisyphusTheme { ExerciseEditorScreen(ui, ExerciseSamples.NoEvents) } }
         rule.mainClock.advanceTimeBy(1_000)
-        rule.onNodeWithText("Squat has 20 logged sets. Change it to Timed?").assertExists()
+        val question = "Squat has 20 logged sets. Change it to Timed?"
+        rule.onNode(hasText(question) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)).assertExists()
+        rule.onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, question)).assertExists()
         rule.onNodeWithText("Logged sets keep their numbers; the comparison skips them.").assertExists()
         rule.onNode(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Change Squat to Timed"))).assertExists()
         ui = ui.copy(sheet = type.copy(change = PendingChange.Sided(true)))
@@ -226,7 +230,7 @@ class ExerciseScreensGateTest {
             // The tab bar is its own decided piece (SPEC:R82): its tabs meet edge to edge, and it is gated with it.
             .filter { !it.within("tabbar") }
 
-    private fun SemanticsNode.inSheet(): Boolean = ancestry().any { it.config.getOrNull(SemanticsProperties.PaneTitle) == "Sheet" }
+    private fun SemanticsNode.inSheet(): Boolean = ancestry().any { SemanticsProperties.PaneTitle in it.config }
 
     /** The part of the target a finger can reach: its touch area cut to every scrolling body it sits in; null if hidden. */
     private fun SemanticsNode.seen(): Rect? = clipped(touchBoundsInRoot)

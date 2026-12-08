@@ -221,8 +221,10 @@ fun ExerciseEditorScreen(ui: EditorUi, events: EditorEvents, modifier: Modifier 
         // The sheet keeps its content while it slides away after ui.sheet is cleared.
         val shown = remember { mutableStateOf<EditorSheet?>(null) }
         if (ui.sheet != null) shown.value = ui.sheet
-        BottomSheet(ui.sheet != null, onDismiss = events::closeSheet) {
-            when (val sheet = shown.value) {
+        BottomSheet(ui.sheet != null, title = shown.value?.title().orEmpty(), onDismiss = events::closeSheet) {
+            val sheet = shown.value
+            if (sheet != null) SheetTitle(sheet.title())
+            when (sheet) {
                 EditorSheet.Kind -> KindSheet(ui.kind, events::pickKind)
                 is EditorSheet.Categories -> CategoriesSheet(
                     sheet.all, ui.categories, sheet.query, events::query, events::category, events::createCategory, events::closeSheet,

@@ -106,7 +106,7 @@ class TabBarTest {
     @Test
     fun sheetDismissesOnScrimTap() {
         var dismissed = false
-        rule.setContent { SisyphusTheme { BottomSheet(visible = true, onDismiss = { dismissed = true }) { } } }
+        rule.setContent { SisyphusTheme { BottomSheet(visible = true, title = "Test", onDismiss = { dismissed = true }) { } } }
         rule.onNodeWithTag("scrim").performClick()
         assertTrue(dismissed)
     }

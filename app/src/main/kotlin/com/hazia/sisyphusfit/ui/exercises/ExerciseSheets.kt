@@ -21,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import com.hazia.sisyphusfit.R
 import com.hazia.sisyphusfit.data.Category
@@ -65,13 +67,20 @@ private fun PendingChange.target(): String = when (this) {
     is PendingChange.Sided -> if (on) "counted per side" else "one count for both sides"
 }
 
-/** SPEC:R101: the question before a logged exercise's type or per-side setting changes. */
-fun confirmQuestion(sheet: EditorSheet.Confirm): String =
-    "${sheet.name} has ${sheet.count} logged ${if (sheet.count == 1) "set" else "sets"}. Change it to ${sheet.change.target()}?"
+/** A sheet's heading, which TalkBack also announces as the sheet opens. */
+fun EditorSheet.title(): String = when (this) {
+    EditorSheet.Kind -> "What kind of exercise?"
+    is EditorSheet.Categories -> "Categories"
+    EditorSheet.Rest -> "Default rest"
+    EditorSheet.Discard -> "Discard your changes?"
+    // SPEC:R101: the question before a logged exercise's type or per-side setting changes.
+    is EditorSheet.Confirm -> "$name has $count logged ${if (count == 1) "set" else "sets"}. Change it to ${change.target()}?"
+}
 
+/** The heading drawn at the top of every editor sheet; a heading for TalkBack's heading navigation too. */
 @Composable
-private fun SheetTitle(text: String) {
-    StoneText(text, Modifier.padding(bottom = Theme.space.gap), style = Theme.type.heading)
+fun SheetTitle(text: String) {
+    StoneText(text, Modifier.padding(bottom = Theme.space.gap).semantics { heading() }, style = Theme.type.heading)
 }
 
 /**
@@ -90,7 +99,6 @@ private val strong @Composable get() = Theme.type.body.copy(fontWeight = FontWei
 /** SPEC:R104: "What kind of exercise?", the four types, a tap picks. */
 @Composable
 fun ColumnScope.KindSheet(picked: ExerciseKind?, onPick: (ExerciseKind) -> Unit) {
-    SheetTitle("What kind of exercise?")
     // Scrolls when the sheet is taller than the screen (landscape, font size 2.0).
     Column(
         Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).selectableGroup(),
@@ -131,7 +139,6 @@ fun ColumnScope.CategoriesSheet(
     onCreate: (String) -> Unit,
     onDone: () -> Unit,
 ) {
-    SheetTitle("Categories")
     TextBox(query, onQuery, label = "Search", hint = "Search or create")
     Spacer(Modifier.height(Theme.space.gap))
     val shown = all.filter { matchesWordStart(it.name, query) }
@@ -176,7 +183,6 @@ fun ColumnScope.CategoriesSheet(
 /** SPEC:R108: R103's seven choices; a tap picks and closes. */
 @Composable
 fun ColumnScope.RestSheet(seconds: Int?, onPick: (Int?) -> Unit) {
-    SheetTitle("Default rest")
     // A length outside the seven (one a backup brought) ticks none, rather than a wrong one (review L3).
     OptionList(
         RestChoices.map(::restLabel),
@@ -191,7 +197,6 @@ fun ColumnScope.RestSheet(seconds: Int?, onPick: (Int?) -> Unit) {
 /** SPEC:R102: Back with unsaved changes; keeping is the main action, Discard sits apart before it (SPEC:R129). */
 @Composable
 fun ColumnScope.DiscardSheet(onDiscard: () -> Unit, onKeep: () -> Unit) {
-    SheetTitle("Discard your changes?")
     Pill("Discard", onClick = onDiscard, modifier = Modifier.testTag("discard"))
     Spacer(Modifier.height(Theme.space.section))
     SheetAction("Keep editing", onKeep)
@@ -200,7 +205,6 @@ fun ColumnScope.DiscardSheet(onDiscard: () -> Unit, onKeep: () -> Unit) {
 /** SPEC:R101: asked before a logged exercise's type or per-side setting changes; keeping is the main action. */
 @Composable
 fun ColumnScope.ConfirmSheet(sheet: EditorSheet.Confirm, onChange: () -> Unit, onKeep: () -> Unit) {
-    SheetTitle(confirmQuestion(sheet))
     StoneText(
         "Logged sets keep their numbers; the comparison skips them.",
         style = Theme.type.body.copy(color = Tokens.Colors.inkSecondary),

@@ -62,10 +62,17 @@ private val FLING = 125.dp
 /**
  * A bottom sheet (SPEC:R16, evidence notes; the labels list): `surface.page` with `radius.sheet` top corners and
  * `elevation.float`, over `shadow.scrim`. Tapping the scrim, dragging or flinging the sheet down, or system Back closes
- * it; TalkBack reads it as a pane. It slides with `motion.valley`, the app's one decided slide.
+ * it; TalkBack reads it as a pane and announces [title] as it opens. It slides with `motion.valley`, the app's one
+ * decided slide.
  */
 @Composable
-fun BottomSheet(visible: Boolean, onDismiss: () -> Unit, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun BottomSheet(
+    visible: Boolean,
+    title: String,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val easing = checkNotNull(Tokens.Motion.valley.easing)
     val spec = tween<Float>(Tokens.Motion.valley.durationMs, easing = easing)
     val slide = tween<IntOffset>(Tokens.Motion.valley.durationMs, easing = easing)
@@ -95,7 +102,7 @@ fun BottomSheet(visible: Boolean, onDismiss: () -> Unit, modifier: Modifier = Mo
                 Modifier
                     .fillMaxWidth()
                     .semantics {
-                        paneTitle = "Sheet"
+                        paneTitle = title
                         isTraversalGroup = true
                         dismiss { onDismiss(); true }
                     }

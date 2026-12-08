@@ -51,7 +51,7 @@ import com.hazia.sisyphusfit.ui.theme.Theme
 import com.hazia.sisyphusfit.ui.theme.Tokens
 import kotlin.math.roundToInt
 
-// The sheet's grab handle in the decided mockups (".sheet .grab": 32 x 4, 4 above and 8 below; body padding 8).
+// The sheet's grab handle as in the decided mockups.
 private val GRAB_W = 32.dp
 private val GRAB_H = 4.dp
 // A drag down past a quarter of the sheet's height, or a fling faster than Android's own sheets take as one (125 dp/s),
@@ -60,10 +60,9 @@ private const val DISMISS_FRACTION = 0.25f
 private val FLING = 125.dp
 
 /**
- * A bottom sheet (SPEC:R16, evidence notes; the labels list): `surface.page` with `radius.sheet` top corners and
- * `elevation.float`, over `shadow.scrim`. Tapping the scrim, dragging or flinging the sheet down, or system Back closes
- * it; TalkBack reads it as a pane and announces [title] as it opens. It slides with `motion.valley`, the app's one
- * decided slide.
+ * A bottom sheet (SPEC:R16, evidence notes; the labels list). Tapping the scrim, dragging or flinging the sheet down,
+ * or system Back closes it; TalkBack reads it as a pane and announces [title] as it opens. It slides with
+ * `motion.valley`, the app's one decided slide.
  */
 @Composable
 fun BottomSheet(

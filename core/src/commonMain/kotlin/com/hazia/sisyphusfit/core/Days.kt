@@ -7,7 +7,7 @@ import kotlin.time.Instant
 
 /**
  * The local date a session counts on: the day it STARTED, in the zone it was recorded in
- * (harvest row FA13, Factotum T3c.2). Stored with the session, so a later change of the phone's
+ * (harvest row FA13). Stored with the session, so a later change of the phone's
  * zone does not move history.
  */
 fun countingDay(startedAtMillis: Long, zoneId: String): LocalDate =
@@ -22,7 +22,7 @@ data class Span(val start: Long, val end: Long) {
 
 /**
  * A day's training time in seconds: the time its timed spans cover, counted once where they
- * overlap, plus its untimed amounts (harvest rows FA10, FA11; Factotum decision 07 extended).
+ * overlap, plus its untimed amounts (harvest rows FA10, FA11).
  * Two timers running at once (a session clock and an interval set) are not double-counted.
  */
 fun dayTotalSeconds(spans: List<Span>, amountsSeconds: List<Long>): Long {

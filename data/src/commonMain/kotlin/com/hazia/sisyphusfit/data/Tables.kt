@@ -8,10 +8,7 @@ import androidx.room.PrimaryKey
 
 /*
  * Schema version 3 (SPEC:R28): schema 1, designed for the whole 50-point scope, plus the additive
- * parts of stage 1a (schema 2: module tags, labels, body measures, power and partial reps; schema 3,
- * SPEC:R121: an amount's time and module, a set's type, steps, an exercise's rest, note and
- * categories). Integers only:
- * epoch milliseconds UTC plus the recording zone, seconds, grams, millimetres, metres, 1e-7 degrees.
+ * schemas 2 and 3 of stage 1a (SPEC:R121). Integers only: epoch milliseconds UTC plus the recording zone, seconds, grams, millimetres, metres, 1e-7 degrees.
  * Ids are ULIDs from :core. A column added by a later schema goes LAST in its entity, with a SQL
  * default: ALTER TABLE appends, so a migrated table then matches a fresh one column for column.
  */
@@ -34,7 +31,7 @@ data class ExerciseEntity(
     val note: String? = null,
 )
 
-/** Schema 2 (SPEC:R23): a module tag on an exercise, several per exercise. module: a :core Module name. */
+/** Schema 2 (SPEC:R23). module: a :core Module name. */
 @Entity(
     tableName = "exercise_module",
     foreignKeys = [ForeignKey(ExerciseEntity::class, ["id"], ["exercise_id"], onDelete = ForeignKey.CASCADE)],
@@ -197,7 +194,7 @@ data class GoalEntity(
     val unit: String,
 )
 
-/** OS8 and later preferences; key is unique. */
+/** OS8 and later preferences. */
 @Entity(tableName = "setting", indices = [Index("key", unique = true)])
 data class SettingEntity(
     @PrimaryKey val id: String,
@@ -214,7 +211,7 @@ data class LabelEntity(
     val archived: Boolean,
 )
 
-/** Schema 2 (SPEC:R23): a label on a session, several per session; labels tag sessions only (SPEC:R114). */
+/** Schema 2 (SPEC:R23): labels tag sessions only (SPEC:R114). */
 @Entity(
     tableName = "session_label",
     foreignKeys = [
@@ -230,7 +227,7 @@ data class SessionLabelEntity(
 )
 
 /**
- * Schema 2, the body-measures module (OS1, SPEC:R20): the person's own measure, an integer [value] in
+ * Schema 2, the body-measures module (SPEC:R20): the person's own measure, an integer [value] in
  * the stated [unit] (G for WEIGHT, MM for a girth such as WAIST), so a new kind needs no migration.
  * [day] follows the session rule: the local date of taken_at in zone. No BMI, BMR or forecast is
  * stored or derived.
@@ -260,14 +257,14 @@ data class StepsEntity(
     val source: String,
 )
 
-/** Schema 3 (SPEC:R103): a category, the person's own word for exercises (dumbbells, core), apart from modules and labels. */
+/** Schema 3 (SPEC:R103). */
 @Entity(tableName = "category")
 data class CategoryEntity(
     @PrimaryKey val id: String,
     val name: String,
 )
 
-/** Schema 3 (SPEC:R103): a category on an exercise, several per exercise. */
+/** Schema 3 (SPEC:R103). */
 @Entity(
     tableName = "exercise_category",
     foreignKeys = [

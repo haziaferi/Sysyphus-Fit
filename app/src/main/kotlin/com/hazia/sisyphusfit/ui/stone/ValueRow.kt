@@ -19,10 +19,7 @@ import com.hazia.sisyphusfit.ui.theme.StoneText
 import com.hazia.sisyphusfit.ui.theme.Theme
 import com.hazia.sisyphusfit.ui.theme.Tokens
 
-/**
- * A value row (SPEC:R107, SPEC:R108): a flat row with [label], its [value] in `ink.secondary` and a chevron; it opens
- * a sheet or a list. At least `size.row` high.
- */
+/** A value row (SPEC:R107, SPEC:R108): it opens a sheet or a list. */
 @Composable
 fun ValueRow(label: String, value: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     FlatRow(modifier.testTag("piece:value-row"), onClick = onClick) {
@@ -33,7 +30,7 @@ fun ValueRow(label: String, value: String, onClick: () -> Unit, modifier: Modifi
 }
 
 /**
- * A list of choices for a sheet (SPEC:R108): one row each, at least `size.row` high, `space.gap` apart so targets keep
+ * A list of choices for a sheet (SPEC:R108): one row each, `space.gap` apart so targets keep
  * SPEC:R52 G3's 5 dp, a check on the picked one; a tap picks. TalkBack reads them as one group of radio buttons.
  */
 @Composable

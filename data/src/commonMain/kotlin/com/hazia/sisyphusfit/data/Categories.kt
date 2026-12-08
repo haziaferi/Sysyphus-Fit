@@ -17,10 +17,7 @@ abstract class CategoryDao {
 
     @Insert protected abstract suspend fun insert(row: CategoryEntity)
 
-    /**
-     * The category named [row]'s name, case ignored for every letter: the existing one, or [row] written now. Compared
-     * in Kotlin, as SQLite's NOCASE folds A-Z only (review M2, 2026-11-27).
-     */
+    /** ExerciseStore.createCategory's transaction (SPEC:R106). Compared in Kotlin, as SQLite's NOCASE folds A-Z only. */
     @Transaction
     open suspend fun create(row: CategoryEntity): CategoryEntity =
         every().firstOrNull { it.name.equals(row.name, ignoreCase = true) } ?: row.also { insert(it) }

@@ -31,17 +31,14 @@ import com.hazia.sisyphusfit.ui.theme.Theme
 import com.hazia.sisyphusfit.ui.theme.Tokens
 import com.hazia.sisyphusfit.ui.theme.sisifo
 
-// Sizes of the decided mockups' controls (".box" 22, ".sw" 44 x 24 with an 18 knob inset 3); segments take size.hit.
+// Control sizes as in the decided mockups; segments take size.hit.
 private val BOX = 22.dp
 private val TRACK_W = 44.dp
 private val TRACK_H = 24.dp
 private val KNOB = 18.dp
 private val KNOB_INSET = 3.dp
 
-/**
- * A checkbox: a 2 dp `line.edge` box with `radius.box`; checked, filled `fill.dark` with a white check. [label] names it.
- * Its press and focus are drawn on the box (SPEC:R127).
- */
+/** Its press and focus are drawn on the box, not the hit area (SPEC:R127). */
 @Composable
 fun CheckBox(checked: Boolean, onChange: (Boolean) -> Unit, label: String, modifier: Modifier = Modifier) {
     val source = remember { MutableInteractionSource() }
@@ -72,7 +69,6 @@ fun CheckMark(checked: Boolean, modifier: Modifier = Modifier) {
     ) { if (checked) StoneIcon(R.drawable.ic_check, tint = Tokens.Colors.fillOnDark, size = 16.dp) }
 }
 
-/** A switch: the track in `line.edge`, `fill.dark` when on; the knob in `surface.card`. [label] names it. */
 @Composable
 fun Switch(checked: Boolean, onChange: (Boolean) -> Unit, label: String, modifier: Modifier = Modifier) {
     val source = remember { MutableInteractionSource() }
@@ -95,8 +91,8 @@ fun Switch(checked: Boolean, onChange: (Boolean) -> Unit, label: String, modifie
 }
 
 /**
- * Segmented choices: 8 dp corners (`radius.chip`, SPEC:R112), a hairline `line.edge`; the selected one in `surface.card` with a 2 dp `ink.primary`
- * outline and its label at 500, never the main bar's fill (SPEC:R126). At least `size.hit` high (SPEC:R50 step 1).
+ * Segmented choices (SPEC:R112): the selected one is outlined with its label at 500, never the main bar's fill
+ * (SPEC:R126). At least `size.hit` high (SPEC:R50 step 1).
  */
 @Composable
 fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {

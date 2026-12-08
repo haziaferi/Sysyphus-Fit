@@ -41,7 +41,7 @@ import com.hazia.sisyphusfit.ui.theme.Theme
 import com.hazia.sisyphusfit.ui.theme.Tokens
 import com.hazia.sisyphusfit.ui.theme.sisifo
 
-/** A type as the person reads it (provisional wording, plan Question 2): its name and one plain line (SPEC:R104). */
+/** A type as the person reads it (provisional wording): its name and one plain line (SPEC:R104). */
 data class KindText(val name: String, val line: String)
 
 val KindTexts: Map<ExerciseKind, KindText> = mapOf(
@@ -73,11 +73,10 @@ fun EditorSheet.title(): String = when (this) {
     is EditorSheet.Categories -> "Categories"
     EditorSheet.Rest -> "Default rest"
     EditorSheet.Discard -> "Discard your changes?"
-    // SPEC:R101: the question before a logged exercise's type or per-side setting changes.
+    // SPEC:R101.
     is EditorSheet.Confirm -> "$name has $count logged ${if (count == 1) "set" else "sets"}. Change it to ${change.target()}?"
 }
 
-/** The heading drawn at the top of every editor sheet; a heading for TalkBack's heading navigation too. */
 @Composable
 fun SheetTitle(text: String) {
     StoneText(text, Modifier.padding(bottom = Theme.space.gap).semantics { heading() }, style = Theme.type.heading)
@@ -85,7 +84,7 @@ fun SheetTitle(text: String) {
 
 /**
  * A sheet's main action: the main bar straight on the sheet, as wide as the form's own (the sheet already holds the
- * gutter, so a bottom zone inside it would inset the bar twice; design review, 2026-11-27).
+ * gutter, so a bottom zone inside it would inset the bar twice).
  */
 @Composable
 private fun SheetAction(label: String, onClick: () -> Unit) {
@@ -96,7 +95,7 @@ private fun SheetAction(label: String, onClick: () -> Unit) {
 
 private val strong @Composable get() = Theme.type.body.copy(fontWeight = FontWeight(500), fontFamily = sisifo(500, Theme.type.roles.body.carve))
 
-/** SPEC:R104: "What kind of exercise?", the four types, a tap picks. */
+/** SPEC:R104. */
 @Composable
 fun ColumnScope.KindSheet(picked: ExerciseKind?, onPick: (ExerciseKind) -> Unit) {
     // Scrolls when the sheet is taller than the screen (landscape, font size 2.0).
@@ -183,7 +182,7 @@ fun ColumnScope.CategoriesSheet(
 /** SPEC:R108: R103's seven choices; a tap picks and closes. */
 @Composable
 fun ColumnScope.RestSheet(seconds: Int?, onPick: (Int?) -> Unit) {
-    // A length outside the seven (one a backup brought) ticks none, rather than a wrong one (review L3).
+    // A length outside the seven (one a backup brought) ticks none, rather than a wrong one.
     OptionList(
         RestChoices.map(::restLabel),
         RestChoices.indexOf(seconds),

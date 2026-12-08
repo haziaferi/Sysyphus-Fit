@@ -9,8 +9,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import java.io.File
 
-// Adapted from Factotum (data/jvmCommon/OpenDatabase.kt and SetAside.kt), the owner's own code.
-
 /**
  * The one way the app opens its database on either platform: through [openOrRecover], so a corrupt
  * file is set aside rather than lost. Blocks while it probes; call it off the main thread.

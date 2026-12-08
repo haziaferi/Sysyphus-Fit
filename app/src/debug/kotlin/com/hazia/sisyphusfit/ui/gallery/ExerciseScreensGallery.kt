@@ -77,7 +77,7 @@ object ExerciseSamples {
     )
     val empty = ExerciseListUi(emptyList(), undo = null)
 
-    // The modules the person chose (SPEC:R102): Strength, Mobility and balance.
+    // The modules the person chose (SPEC:R102).
     private val chosen = listOf(Module.STRENGTH, Module.MOBILITY_BALANCE)
 
     val newForm = EditorUi(

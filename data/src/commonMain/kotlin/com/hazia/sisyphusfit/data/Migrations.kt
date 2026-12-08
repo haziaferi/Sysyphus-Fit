@@ -12,9 +12,7 @@ import androidx.sqlite.execSQL
  */
 
 /**
- * Schema 1 -> 2 (SPEC:R28, SPEC:R33, stage 1a): additive only. Four new tables (module tags, labels and their
- * session links, body measures) and three new columns with a default of 0 (an exercise's
- * partial-reps switch, a set's power flag and partial-reps count); no schema-1 row is rewritten.
+ * Schema 1 -> 2 (SPEC:R28, SPEC:R33, stage 1a): additive only; no schema-1 row is rewritten.
  */
 val MIGRATION_1_2 = object : Migration(1, 2) {
     override fun migrate(connection: SQLiteConnection) {
@@ -53,9 +51,8 @@ const val FILL_SET_KINDS =
     "UPDATE `logged_set` SET `kind` = (SELECT `kind` FROM `exercise` WHERE `exercise`.`id` = `logged_set`.`exercise_id`) WHERE `kind` = ''"
 
 /**
- * Schema 2 -> 3 (SPEC:R121, SPEC:R33): additive. An amount's time and module on a session, a set's type, an exercise's
- * rest and note (SPEC:R103), and three new tables: steps, categories and their exercise links. No schema-2 cell changes;
- * the new `kind` column is filled from each set's exercise.
+ * Schema 2 -> 3 (SPEC:R121, SPEC:R33, SPEC:R103): additive. No schema-2 cell changes; the new `kind` column is filled
+ * from each set's exercise.
  */
 val MIGRATION_2_3 = object : Migration(2, 3) {
     override fun migrate(connection: SQLiteConnection) {

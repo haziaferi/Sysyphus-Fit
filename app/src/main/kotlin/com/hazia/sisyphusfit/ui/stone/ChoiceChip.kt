@@ -28,11 +28,11 @@ import com.hazia.sisyphusfit.ui.theme.Tokens
 import com.hazia.sisyphusfit.ui.theme.sisifo
 
 /**
- * A choice chip (SPEC:R105, SPEC:R112): `radius.chip`, a hairline `line.edge` when not picked; picked, `surface.card`
- * with a 2 dp `ink.primary` outline and its label at 500, never the main bar's fill (SPEC:R126). It always reserves the
- * width of its picked label, so picking never changes its size or moves a chip after it. At least `size.hit` each way
- * (SPEC:R50 step 1); its press and focus show in its shape (SPEC:R127). With [opens], a tap does not toggle it but
- * opens what [opens] says, and TalkBack reads it as a button with that action, not as a checkbox.
+ * A choice chip (SPEC:R105, SPEC:R112): picked, it is outlined with its label at 500, never the main bar's fill
+ * (SPEC:R126). It always reserves the width of its picked label, so picking never changes its size or moves a chip
+ * after it. At least `size.hit` each way (SPEC:R50 step 1); its press and focus show in its shape (SPEC:R127). With
+ * [opens], a tap does not toggle it but opens what [opens] says, and TalkBack reads it as a button with that action,
+ * not as a checkbox.
  */
 @Composable
 fun ChoiceChip(label: String, picked: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, opens: String? = null) {
@@ -66,7 +66,7 @@ fun ChoiceChip(label: String, picked: Boolean, onToggle: () -> Unit, modifier: M
     }
 }
 
-/** Choice chips that wrap onto further lines, `space.gap` apart both ways (SPEC:R105). */
+/** SPEC:R105. */
 @Composable
 fun ChipRow(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     FlowRow(

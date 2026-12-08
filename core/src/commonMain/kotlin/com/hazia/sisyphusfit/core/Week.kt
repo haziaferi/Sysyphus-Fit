@@ -11,7 +11,6 @@ enum class Module { DAILY_MOVEMENT, STRENGTH, STAMINA, MOBILITY_BALANCE, BODY_ME
 /** One done set in the week: its session, its exercise and its time in seconds (0 when untimed). */
 data class WeekSet(val sessionId: String, val exerciseId: String, val seconds: Long)
 
-/** One module's week: the sessions that touched it, its sets, its time in seconds. */
 data class ModuleWeek(val sessions: Int, val sets: Int, val seconds: Long)
 
 /**

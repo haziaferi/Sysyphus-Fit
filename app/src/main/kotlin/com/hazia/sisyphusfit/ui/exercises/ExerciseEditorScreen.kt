@@ -52,7 +52,6 @@ import com.hazia.sisyphusfit.ui.theme.Theme
 import com.hazia.sisyphusfit.ui.theme.Tokens
 import com.hazia.sisyphusfit.ui.theme.sisifo
 
-/** The sheet the editor shows over its form, if any. */
 sealed interface EditorSheet {
     data object Kind : EditorSheet
     data class Categories(val all: List<Category>, val query: String) : EditorSheet
@@ -89,7 +88,6 @@ data class EditorUi(
     val sheet: EditorSheet? = null,
 )
 
-/** One call per control of the editor and its sheets. */
 interface EditorEvents {
     fun name(value: String)
     fun changeKind()
@@ -118,11 +116,10 @@ private val secondary @Composable get() = Theme.type.label.copy(color = Tokens.C
 @Composable
 private fun FieldLabel(text: String) = StoneText(text, style = secondary)
 
-/** A line with a switch at its end; the whole line names the switch. */
 @Composable
 private fun SwitchLine(text: String, on: Boolean, onChange: (Boolean) -> Unit, tag: String) {
     Row(Modifier.testTag(tag).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Theme.space.gap), verticalAlignment = Alignment.CenterVertically) {
-        // The switch carries the words as its label; the visible line is not read a second time (review L1).
+        // The switch carries the words as its label; the visible line is not read a second time.
         Box(Modifier.weight(1f).clearAndSetSemantics {}) { StoneText(text, style = Theme.type.body) }
         Switch(on, onChange, label = text)
     }
@@ -130,7 +127,7 @@ private fun SwitchLine(text: String, on: Boolean, onChange: (Boolean) -> Unit, t
 
 /**
  * The name box and, for an archived clash, "Bring it back" (SPEC:R102). An error that appears, as when Save is refused
- * for the name, moves focus to the box, so TalkBack reads the box with its error once (SPEC:R53, review L1); one already
+ * for the name, moves focus to the box, so TalkBack reads the box with its error once (SPEC:R53); one already
  * showing when the screen opens does not.
  */
 @Composable
@@ -182,7 +179,7 @@ fun ExerciseEditorScreen(ui: EditorUi, events: EditorEvents, modifier: Modifier 
                     }
                     Pill("Change", onClick = events::changeKind, quiet = true)
                 }
-                // The switches belong together, closer than the fields (design review, 2026-11-27); `space.pad` keeps
+                // The switches belong together, closer than the fields; `space.pad` keeps
                 // their touch areas 5 dp apart in compact too, where `space.gap` left 4 (SPEC:R52 G3).
                 Column(verticalArrangement = Arrangement.spacedBy(Theme.space.pad)) {
                     SwitchLine("Counted per side (left and right)", ui.sided, events::sided, "field:sided")

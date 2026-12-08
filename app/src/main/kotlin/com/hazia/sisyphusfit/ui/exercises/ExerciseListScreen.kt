@@ -43,7 +43,7 @@ fun groupTitle(key: GroupKey): String = when (key) {
 }
 
 /**
- * More's exercises (SPEC:R99): "New exercise" (provisional, plan Question 1), then each group under its eyebrow, its
+ * More's exercises (SPEC:R99): "New exercise" (provisional), then each group under its eyebrow, its
  * rows opening the editor; archived rows carry "Bring it back" instead. Empty, it reads "Nothing here." with "New
  * exercise" (SPEC:R51). An Undo after an archive sits in the bottom zone (SPEC:R129).
  */
@@ -98,8 +98,8 @@ fun ExerciseListScreen(
             }
         }
         if (ui.undo != null) {
-            // On the page under a carved line, not the sunk bottom zone: the sunk pill would vanish on a sunk bar
-            // (design review, 2026-11-27). The tab bar below takes the navigation bar's inset.
+            // On the page under a carved line, not the sunk bottom zone: the sunk pill would vanish on a sunk bar.
+            // The tab bar below takes the navigation bar's inset.
             UndoBar(
                 ui.undo,
                 onUndo = onUndo,

@@ -5,6 +5,6 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import com.hazia.sisyphusfit.AppContainer
 import com.hazia.sisyphusfit.SisyphusApp
 
-/** The app's container, as a screen's ViewModel factory reaches it (SPEC:R84: wired by hand). */
+/** Wired by hand (SPEC:R84). */
 internal val CreationExtras.container: AppContainer
     get() = (checkNotNull(this[APPLICATION_KEY]) { "no Application in the creation extras" } as SisyphusApp).container

@@ -1,7 +1,5 @@
 package com.hazia.sisyphusfit.data
 
-// Adapted from Factotum (data/DatabaseRecovery.kt), the owner's own code.
-
 class DatabaseOpen<T>(
     val database: T,
     /** True when [openOrRecover] set an unopenable file aside to get here. */

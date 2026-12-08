@@ -25,7 +25,6 @@ fun SisyphusTheme(density: DensityMode = DensityMode.Balanced, content: @Composa
     CompositionLocalProvider(LocalTheme provides values, content = content)
 }
 
-/** The density-dependent tokens, as provided by the nearest [SisyphusTheme]. */
 object Theme {
     val density: DensityMode @Composable @ReadOnlyComposable get() = LocalTheme.current.mode
     val space: Tokens.Space @Composable @ReadOnlyComposable get() = LocalTheme.current.space

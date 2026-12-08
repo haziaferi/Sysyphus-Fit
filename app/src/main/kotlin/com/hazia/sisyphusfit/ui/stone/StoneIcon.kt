@@ -14,12 +14,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.hazia.sisyphusfit.ui.theme.Tokens
 
-// The lit edge's drop, as drawn in the decided mockups ("m-icons-lit": drop-shadow 0 .7px 0 in carved-light).
+// The lit edge's drop, as drawn in the decided mockups.
 private val LIT_DROP = 0.7.dp
 
 /**
- * One of the app's 28 icons (SPEC:R64), 24 dp, cut into the surface: [tint] over a line of `line.carved-light`
- * 0.7 dp lower (SPEC:R65). Decorative unless [contentDescription] is given by the caller's semantics.
+ * One of the app's 28 icons (SPEC:R64), cut into the surface (SPEC:R65). Decorative unless [contentDescription] is
+ * given by the caller's semantics.
  */
 @Composable
 fun StoneIcon(@DrawableRes icon: Int, modifier: Modifier = Modifier, tint: Color = Tokens.Colors.inkPrimary, size: Dp = 24.dp) {

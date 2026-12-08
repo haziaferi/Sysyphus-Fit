@@ -1173,7 +1173,7 @@ Colour roles (screens use these; raw greys are named by CIE L*):
 | line.edge | grey.45 | `#6b6b6b` | outlines (flat rows), the 1.5 dp underline of a number you tap to type, the sheet's grab handle, switches |
 | line.carved-dark | grey.45 | `#6b6b6b` | a carved line's cut: column heads, the chip's lines (3 dp, dark over light) |
 | line.carved-light | grey.100 | `#ffffff` | a carved line's lit edge; the 0.7 dp light under object icons |
-| line.spindle | grey.45 | `#6b6b6b` | History's carved date divider (owner 2026-10-28: the edge grey, not a grey of its own) |
+| line.spindle | grey.45 | `#6b6b6b` | History's carved date divider: the edge grey, not a grey of its own |
 | shadow.ground | grey.76 | `#bdbdbd` | the 2 dp ground under a pill |
 | shadow.step | black.20 | `#00000033` | the 1 dp shadow under light pebbles and the worn cards you press: their edge on the page (R126) |
 | shadow.float-near | black.14 | `#00000024` | a sheet's near shadow |
@@ -1198,7 +1198,7 @@ Space and size, dp, balanced / compact:
 | space.section | 24 / 16 | between sections |
 | space.eyebrow | 8 / 8 | under a section head: at least half its line (R126) |
 | space.foot | 16 / 12 | around the main bar in the bottom zone |
-| space.note-head | 12 / 12 | an evidence note's sheet: under its eyebrow, before the claim (owner, 2026-10-28 walk) |
+| space.note-head | 12 / 12 | an evidence note's sheet: under its eyebrow, before the claim |
 | size.row | 56 / 48 | minimum height of a row (R56: text may make it taller) |
 | size.card | 72 / 56 | minimum height of a module card |
 | size.button | 56 / 48 | minimum height of the main bar and buttons |

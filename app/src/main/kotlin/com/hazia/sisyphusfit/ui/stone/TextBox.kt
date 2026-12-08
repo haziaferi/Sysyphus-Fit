@@ -30,8 +30,7 @@ import com.hazia.sisyphusfit.ui.theme.Tokens
 import com.hazia.sisyphusfit.ui.theme.sisifo
 
 /**
- * A text box: its [label] above, then a flat row's outline (`elevation.edge-inset`, `WornShape`) holding the text in
- * body type, [hint] in `ink.secondary` while it is empty. With [singleLine] false it grows with its text and never
+ * A text box: its [label] above, then a flat row's outline holding the text, [hint] while it is empty. With [singleLine] false it grows with its text and never
  * scrolls inside (SPEC:R109). [error] shows under it with the info mark and weight 500 as cues besides colour, and is
  * read with the box (SPEC:R53). Its focus shows on the outline (SPEC:R127); [focus] lets the screen move focus to it.
  */
@@ -49,7 +48,7 @@ fun TextBox(
     val source = remember { MutableInteractionSource() }
     val body = Theme.type.body.copy(color = Tokens.Colors.inkPrimary)
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Theme.space.eyebrow)) {
-        // The box reads its label and its error itself; the visible words are not read twice (review L1).
+        // The box reads its label and its error itself; the visible words are not read twice.
         Box(Modifier.clearAndSetSemantics {}) { StoneText(label, style = Theme.type.label.copy(color = Tokens.Colors.inkSecondary)) }
         BasicTextField(
             value = value,

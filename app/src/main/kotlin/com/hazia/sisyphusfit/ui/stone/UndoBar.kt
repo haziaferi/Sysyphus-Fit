@@ -39,7 +39,7 @@ fun undoMillis(context: Context): Long {
  */
 @Composable
 fun UndoBar(message: String, onUndo: () -> Unit, onGone: () -> Unit, millis: Long, modifier: Modifier = Modifier, key: Any = message) {
-    // [key] starts the time again: two archives in a row with the same words each get their full time (review L2).
+    // [key] starts the time again: two archives in a row with the same words each get their full time.
     var done by remember(key) { mutableStateOf(false) }
     val gone by rememberUpdatedState(onGone)
     LaunchedEffect(key, millis) {

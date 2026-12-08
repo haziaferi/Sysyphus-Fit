@@ -21,12 +21,11 @@ import com.hazia.sisyphusfit.ui.theme.Theme
 import com.hazia.sisyphusfit.ui.theme.Tokens
 import com.hazia.sisyphusfit.ui.theme.sisifo
 
-// The pill's height in the decided mockups (".pill": 36px); it grows with its label (SPEC:R56).
+// The pill's height in the decided mockups; it grows with its label (SPEC:R56).
 private val PILL_HEIGHT = 36.dp
 
 /**
- * A secondary button (SPEC:R65, SPEC:R112): round ends (`radius.full`), in `surface.sunk`, standing on the 2 dp ground
- * shadow. [quiet] drops the fill and keeps the label (the header's Finish). The touch area is at least `size.hit`.
+ * A secondary button (SPEC:R65, SPEC:R112). [quiet] drops the fill and keeps the label (the header's Finish).
  */
 @Composable
 fun Pill(

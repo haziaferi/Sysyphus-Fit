@@ -19,14 +19,14 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.longOrNull
 
 /*
- * The one-file backup (harvest row KA9, SPEC:R36): every table in [TABLES], every column, rows by id.
+ * The one-file backup (SPEC:R36): every table in [TABLES], every column, rows by id.
  * It is generic on purpose: it reads the columns from the database itself (PRAGMA table_info), so a
  * column added by a later schema is in the next backup without anyone remembering to add it.
  */
 
 const val BACKUP_FORMAT = "sisyphusfit-backup"
 /**
- * 3 since schema 3 (three more tables, five more columns); 2 was schema 2's. A version-1 or version-2 file still restores
+ * 3 since schema 3; 2 was schema 2's. A version-1 or version-2 file still restores
  * (SPEC:R36, SPEC:R121).
  */
 const val BACKUP_VERSION = 3

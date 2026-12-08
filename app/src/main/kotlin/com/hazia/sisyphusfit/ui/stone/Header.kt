@@ -26,7 +26,7 @@ import com.hazia.sisyphusfit.ui.theme.Theme
 import com.hazia.sisyphusfit.ui.theme.Tokens
 import com.hazia.sisyphusfit.ui.theme.sisifo
 
-// The header row of the decided mockups ("header.top": 64px high, gap 8, padding 0 4 0 gutter; 4 at left with Back).
+// The header row as in the decided mockups.
 private val HEADER_HEIGHT = 64.dp
 
 /**

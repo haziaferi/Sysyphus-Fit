@@ -86,7 +86,7 @@ abstract class ExerciseDao {
     @Update protected abstract suspend fun update(row: ExerciseEntity)
     @Insert protected abstract suspend fun insertModules(rows: List<ExerciseModuleEntity>)
 
-    // Only the tags this build knows: one a newer build wrote stays (M4).
+    // Only the tags this build knows: one a newer build wrote stays.
     @Query("DELETE FROM exercise_module WHERE exercise_id = :exerciseId AND module IN (:known)")
     protected abstract suspend fun clearModules(exerciseId: String, known: List<String>)
 
@@ -103,7 +103,7 @@ abstract class ExerciseDao {
 
     /**
      * SPEC:R102: the exercises named [name], case ignored for every letter, [exceptId] left out. Compared in Kotlin:
-     * SQLite's NOCASE folds A-Z only, so "écarté" would pass beside "Écarté" (review M2, 2026-11-27).
+     * SQLite's NOCASE folds A-Z only, so "écarté" would pass beside "Écarté".
      */
     open suspend fun sameName(name: String, exceptId: String?): List<NameRow> =
         names().filter { it.id != exceptId && it.name.equals(name, ignoreCase = true) }
@@ -120,7 +120,7 @@ abstract class ExerciseDao {
 
     /**
      * Writes [row] and replaces its known tags and its categories whole, in one transaction. The name is checked
-     * inside it, so two quick saves of one name cannot both pass (SPEC:R102; review M1, 2026-11-27). An update keeps
+     * inside it, so two quick saves of one name cannot both pass (SPEC:R102). An update keeps
      * the archived flag as it stands now, so an archive landing while the editor was open is not undone.
      */
     @Transaction
@@ -178,7 +178,7 @@ class ExerciseStore(private val db: Db, private val clock: WallClock) {
         return id
     }
 
-    /** Saves the exercise's name, kind, switches, rest, note, tags and categories; archiving has its own calls. */
+    /** Archiving has its own calls. */
     suspend fun update(exercise: Exercise) {
         requireFree(exercise.name, exceptId = exercise.id)
         val dao = db().exerciseDao()

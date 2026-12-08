@@ -24,7 +24,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * What the shell shows: nothing while the setting loads, the module choice until one is recorded (SPEC:R90), then the tabs;
- * [Failed] when the data cannot be opened (owner's call, SPEC:R92), on any launch; [SetAside] first, on every launch until
+ * [Failed] when the data cannot be opened (SPEC:R92), on any launch; [SetAside] first, on every launch until
  * dismissed, when a damaged file was set aside (SPEC:R122).
  */
 sealed interface ShellState {

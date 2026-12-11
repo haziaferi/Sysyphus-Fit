@@ -15,6 +15,7 @@ import com.hazia.sisyphusfit.data.ExerciseStore
 import com.hazia.sisyphusfit.data.NameCheck
 import com.hazia.sisyphusfit.data.Settings
 import com.hazia.sisyphusfit.ui.container
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -68,6 +69,7 @@ class ExerciseEditorViewModel(
     private var logged = 0
     private var allCategories: List<Category> = emptyList()
     private var saving = false
+    private var creating: Job? = null
 
     init {
         viewModelScope.launch {
@@ -157,14 +159,17 @@ class ExerciseEditorViewModel(
         ui.copy(categories = picked.sortedWith(byName))
     }
 
-    // SPEC:R106: made at once and picked; a name already there gives that category.
+    // SPEC:R106: made at once and picked; a name already there gives that category. The sheet is reset only if it is
+    // still open.
     override fun createCategory(name: String) {
-        viewModelScope.launch {
+        val before = creating
+        creating = viewModelScope.launch {
+            before?.join()
             val made = exercises.createCategory(name)
             allCategories = (allCategories + made).distinctBy { it.id }.sortedWith(byName)
             change { ui ->
                 val picked = if (ui.categories.any { it.id == made.id }) ui.categories else (ui.categories + made).sortedWith(byName)
-                ui.copy(categories = picked, sheet = EditorSheet.Categories(allCategories, ""))
+                ui.copy(categories = picked, sheet = if (ui.sheet is EditorSheet.Categories) EditorSheet.Categories(allCategories, "") else ui.sheet)
             }
         }
     }
@@ -175,12 +180,16 @@ class ExerciseEditorViewModel(
 
     override fun note(text: String) = change { it.copy(note = text) }
 
+    // Once a save succeeds, `saving` stays set: the editor is leaving, and a second tap must not find its own name taken.
     override fun save() {
-        val ui = _state.value ?: return
-        if (saving) return
+        if (_state.value == null || saving) return
         saving = true
         viewModelScope.launch {
+            var saved = false
             try {
+                // A category still being made goes in with the exercise.
+                creating?.join()
+                val ui = _state.value ?: return@launch
                 val check = exercises.checkName(ui.name, exceptId = id)
                 if (check != NameCheck.Free) {
                     refuse(check)
@@ -198,15 +207,16 @@ class ExerciseEditorViewModel(
                     categories = ui.categories,
                 )
                 try {
-                    if (id == null) exercises.create(e) else exercises.update(e)
+                    if (id == null) id = exercises.create(e) else exercises.update(e)
                 } catch (_: IllegalArgumentException) {
                     // The name was taken between the check and the write (SPEC:R102): say by what.
                     refuse(exercises.checkName(ui.name, exceptId = id))
                     return@launch
                 }
+                saved = true
                 _exit.value = EditorExit.Saved
             } finally {
-                saving = false
+                if (!saved) saving = false
             }
         }
     }

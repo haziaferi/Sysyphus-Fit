@@ -210,6 +210,45 @@ class ExerciseEditorViewModelTest {
         assertEquals(EditorExit.Archived(id, "Dip"), vm.exited())
     }
 
+    // A category made just before Done is still picked, and the closed sheet stays closed.
+    @Test fun aCategoryMadeAsTheSheetClosesStaysClosedAndPicked() {
+        val vm = editor()
+        vm.ui()
+        vm.closeSheet()
+        vm.openCategories()
+        vm.createCategory("cardio")
+        vm.closeSheet()
+        val ui = vm.ui { it.categories.isNotEmpty() }
+        assertEquals(listOf("cardio"), ui.categories.map { it.name })
+        assertNull(ui.sheet)
+    }
+
+    // Save waits for a category still being made, so the exercise carries it.
+    @Test fun saveRightAfterCreatingACategoryKeepsIt() {
+        val vm = editor()
+        vm.ui()
+        vm.name("Row")
+        vm.openCategories()
+        vm.createCategory("back")
+        vm.closeSheet()
+        vm.save()
+        assertEquals(EditorExit.Saved, vm.exited())
+        assertEquals(listOf("back"), waitFor { store.active().first().single() }.categories.map { it.name })
+    }
+
+    // A second Save tapped while the saved editor leaves does not report its own name as taken.
+    @Test fun aSecondSaveAfterSavingSaysNothing() {
+        val vm = editor()
+        vm.ui()
+        vm.name("Plank")
+        vm.save()
+        assertEquals(EditorExit.Saved, vm.exited())
+        vm.save()
+        waitFor { kotlinx.coroutines.delay(500) }
+        assertNull(vm.ui().nameError)
+        assertEquals(1, waitFor { store.active().first() }.size)
+    }
+
     // Process death: a new ViewModel on the same saved state shows the draft, without reopening the type sheet.
     @Test fun processDeathKeepsTheDraft() {
         val saved = SavedStateHandle()

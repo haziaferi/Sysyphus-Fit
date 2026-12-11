@@ -1,5 +1,6 @@
 package com.hazia.sisyphusfit.ui.exercises
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -18,7 +19,9 @@ fun ExerciseListRoute(
     modifier: Modifier = Modifier,
 ) {
     val ui by vm.state.collectAsStateWithLifecycle()
-    DisposableEffect(vm) { onDispose(vm::undoGone) }
+    // Turning the phone also disposes the screen; the Undo stays then (SPEC:R129).
+    val activity = LocalActivity.current
+    DisposableEffect(vm) { onDispose { if (activity?.isChangingConfigurations != true) vm.undoGone() } }
     val shown = ui
     if (shown == null) {
         Box(modifier.fillMaxSize())

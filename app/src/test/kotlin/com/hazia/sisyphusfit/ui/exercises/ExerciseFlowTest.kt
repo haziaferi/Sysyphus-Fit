@@ -56,7 +56,8 @@ class ExerciseFlowTest {
     private fun openMore() {
         until("root:0")
         rule.onNode(hasText("More") and isSelectable()).performClick()
-        until("root:3")
+        // root:3 tags the page while the list loads too; "New exercise" shows once it is read.
+        untilText("New exercise")
     }
 
     private fun back() {
@@ -135,6 +136,20 @@ class ExerciseFlowTest {
         rule.onNodeWithTag("archive").performScrollTo().performClick()
         untilText("Archived Squat")
         until("archived:$id")
+        tap("Undo")
+        until("exercise:$id")
+        assertFalse(runBlocking { store.byId(id)!!.archived })
+    }
+
+    // SPEC:R129: turning the phone keeps the Undo; only leaving the list ends it.
+    @Test fun rotationKeepsTheUndo() {
+        val id = squat()
+        openSquat(id)
+        rule.onNodeWithTag("archive").performScrollTo().performClick()
+        untilText("Archived Squat")
+        rule.activityRule.scenario.recreate()
+        until("root:3")
+        untilText("Archived Squat")
         tap("Undo")
         until("exercise:$id")
         assertFalse(runBlocking { store.byId(id)!!.archived })

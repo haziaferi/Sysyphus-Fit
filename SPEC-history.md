@@ -329,3 +329,9 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-11-26 · R100 · changed · rows laid out at their "Added" height (R111) · builder
 - 2026-12-08 · R87 · changed · start returns Started, Resumed or NeedsEndTime; a session kept for its note is never resumed · owner
 - 2026-12-08 · R101 · changed · one question per change, naming the new state; the line says the comparison skips logged sets; TalkBack names what "Change" does · owner
+- 2026-12-11 · R99 · changed · wording; "New exercise" pill above the groups; an exercise listed under each of its modules · owner
+- 2026-12-11 · R102 · changed · title row; no name: "Give it a name." and the form stays · owner
+- 2026-12-11 · R103 · changed · every field's wording on screen · owner
+- 2026-12-11 · R104 · changed · the four types' names and lines · owner
+- 2026-12-11 · R106 · changed · search hint "Search or create" · owner
+- 2026-12-11 · R129 · changed · archive's Undo reads "Archived Plank" with "Undo" · owner

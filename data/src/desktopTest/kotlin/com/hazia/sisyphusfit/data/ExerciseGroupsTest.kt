@@ -19,7 +19,7 @@ class ExerciseGroupsTest {
         )
     }
 
-    // Provisional (plan Question 3): listed under each module it carries.
+    // SPEC:R99: listed under each module it carries.
     @Test fun anExerciseWithTwoModulesIsInBoth() {
         val got = moreGroups(listOf(ex("Turkish get-up", Module.STRENGTH, Module.MOBILITY_BALANCE)))
         assertEquals(

@@ -1005,14 +1005,14 @@ SisyphusFit organises and tracks near-daily movement and training, built from tr
 | Control | Where | After it |
 |---|---|---|
 | "End/Save" (R96) | the resume card's pill, never the main bar | "Session ended · Undo", which reopens it |
-| archive (R102) | a quiet pill at the foot of Edit | "Archived · Undo"; later, "Bring it back" in More's "Archived" group (R99) |
+| archive (R102) | a quiet pill at the foot of Edit | "Archived Plank" with "Undo", on More's list; later, "Bring it back" in More's "Archived" group (R99) |
 | delete (R45) | last on the import, export and delete screen | a sheet naming what is deleted, with "Delete" and "Keep" |
 
 **Evidence:** `app-register-layout`'s mis-tap safety and order requirements (a destructive row last, spaced or confirmed, so a tap aimed at a neighbour lands on it under 5% of the time), skill review 2026-11-26. Not checked: none of these controls is built.
 
 **Acceptance:** Each control's screen test finds it last in its group and at least 16 dp from the main action; Undo within 10 s restores the session or the exercise as it was, and with a longer "Time to take action" the Undo stays that long; deleting asks first.
 
-**Since:** 2026-11-26 · owner · agreed rewording
+**Since:** 2026-12-11 · owner · agreed rewording
 
 ### D-R53 · Greyscale
 
@@ -1912,15 +1912,24 @@ Shape, line, elevation and motion (the same at both densities):
 
 ### D-R99 · Where exercises are made and managed
 
-**Rule:** Exercises are made in the flow, from the session's "Add an exercise" sheet (Start, Strength, the session), and managed under More, grouped by module in R19's order; an exercise with no module goes in "Other" after them, and archived exercises in "Archived" at the foot, each with "Bring it back". Within a group exercises run by last use, the latest first, as in the add sheet (R100). Editing lives only under More.
+**Rule:** Exercises are made in the flow, from the session's "Add an exercise" sheet (Start, Strength, the session), and managed under More, grouped by module in R19's order; an exercise with no module goes in "Other" after them, and archived exercises in "Archived" at the foot, each with "Bring it back". Within a group exercises run by last use, the latest first, as in the add sheet (R100). Editing lives only under More, with the wording below.
 
-**Evidence:** The groups follow Start's order and the exercises the add sheet's, so a list repeated across screens keeps one order (`app-register-layout`, skill review 2026-11-26).
+**Values:**
 
-**Acceptance:** The add sheet has no edit action; More lists the exercises grouped by module in R19's order, then "Other", then "Archived", the latest used first in each, each opening its editor; an exercise with no module is listed under "Other".
+| Part | Behaviour |
+|---|---|
+| section heading | "Exercises" |
+| "New exercise" | a pill above the groups, so an exercise can be made before any session exists |
+| an exercise with two or more modules | listed under each of its groups, the same row in each |
+| no exercise yet | "Nothing here." above the "New exercise" pill (R51) |
 
-**Not:** More, "Exercises and routines", ungrouped, as the first thing a new person does: clunky and low on the smooth path. Edit and Open pills on each row: "Open" was unclear, and the add sheet has no editing.
+**Evidence:** The groups follow Start's order and the exercises the add sheet's, so a list repeated across screens keeps one order (`app-register-layout`, skill review 2026-11-26). The wording and the two layout rows were signed off by the owner on the 6T's exercise gallery (2026-12-11).
 
-**Since:** 2026-11-26 · owner · migrated
+**Acceptance:** The add sheet has no edit action; More lists the exercises grouped by module in R19's order, then "Other", then "Archived", the latest used first in each, each opening its editor; an exercise with no module is listed under "Other"; an exercise tagged Strength and Mobility and balance is listed under both; with no exercise More reads "Nothing here." and "New exercise" opens the type sheet.
+
+**Not:** More, "Exercises and routines", ungrouped, as the first thing a new person does: clunky and low on the smooth path. Edit and Open pills on each row: "Open" was unclear, and the add sheet has no editing. An exercise listed only under its first module in R19's order: it could not be found under its other module.
+
+**Since:** 2026-12-11 · owner · agreed rewording
 
 ### D-R100 · The add sheet
 
@@ -1982,52 +1991,72 @@ Shape, line, elevation and motion (the same at both densities):
 
 | Case | Behaviour |
 |---|---|
+| title | "New exercise", or the exercise's name when it is edited |
 | modules offered | the chosen modules, plus any the exercise already carries |
+| saved with no name, or only spaces | not saved: "Give it a name." under the name box, and the form stays; "Save" always acts (R127) |
 | a name already used, case ignored | refused: "You already have an exercise called Plank." |
 | a name an archived exercise has, case ignored | refused: "You have an archived exercise called Plank." with "Bring it back", which unarchives it with its history and discards the form in progress; from Edit it opens the revived exercise in its editor, and from the add sheet's "New exercise" it joins the session as an "Added" row |
 | archive | a quiet pill at the foot of Edit; archived exercises leave their group for "Archived" (R99), their sets stay |
 | Back with unsaved changes | a one-line sheet "Discard your changes?" with Discard and Keep editing |
 | look | the stone language, judged on the 6T |
 
-**Acceptance:** Saving "plank" beside "Plank" shows the refusal; an archived exercise moves to "Archived" with its sets kept in History, and "Bring it back" there returns it to its group; saving "Plank" while "Plank" is archived offers "Bring it back", and taking it lists the exercise again with its sets.
+**Evidence:** The screens and their wording were signed off by the owner on the 6T's exercise gallery (2026-12-11).
+
+**Acceptance:** Saving with an empty name shows "Give it a name." and saves nothing; saving "plank" beside "Plank" shows the refusal; an archived exercise moves to "Archived" with its sets kept in History, and "Bring it back" there returns it to its group; saving "Plank" while "Plank" is archived offers "Bring it back", and taking it lists the exercise again with its sets.
 
 **Not:** Archived names left free: two exercises called "Plank" could exist, one of them hidden.
 
-**Since:** 2026-11-26 · owner · agreed rewording
+**Since:** 2026-12-11 · owner · agreed rewording
 
 ### D-R103 · Exercise editor fields
 
-**Rule:** The editor has, besides name, type, per side and modules, the optional fields below.
+**Rule:** The editor has the fields below, with the wording below; the last three are optional.
 
 **Values:**
 
-| Field | Behaviour |
-|---|---|
-| Default rest | optional; Default · None · 30 s · 60 s · 90 s · 2 min · 3 min; Default (where it starts) uses Settings' length (R72), None means no rest after its sets (R71) |
-| Notes | free text (self-notes, cues, equipment), readable from inside the session; whether it is also edited there, against R48 and R99, is settled in the Strength session plan |
-| Categories | the person's own words (dumbbells, core, push, legs), several per exercise, apart from modules and session labels; picked as R106 says, a search matching the start of any word, case ignored; none to start with |
+| Field | On screen | Behaviour |
+|---|---|---|
+| name | "Name", hint "Its name" | required (R102) |
+| type | the type's name with "Change" | as R104 says |
+| per side | "Counted per side (left and right)" | a switch |
+| partial reps | "Show partial reps" | a switch, Dynamic only (R101) |
+| modules | "Modules" | as R105 says |
+| Categories | "Categories" with "+ Add" | the person's own words (dumbbells, core, push, legs), several per exercise, apart from modules and session labels; picked as R106 says, a search matching the start of any word, case ignored; none to start with |
+| Default rest | "Default rest" | optional; Default · None · 30 s · 60 s · 90 s · 2 min · 3 min; Default (where it starts) uses Settings' length (R72), None means no rest after its sets (R71) |
+| Notes | "Notes", hint "Cues, equipment, anything to remember" | free text (self-notes, cues, equipment), readable from inside the session; whether it is also edited there, against R48 and R99, is settled in the Strength session plan |
+| main bar | "Save" | |
+| archive | "Archive" | R102 |
 
-**Evidence:** Schema 3 holds `exercise.rest_seconds` (null for Default, 0 for None), `exercise.note` and the `category` and `exercise_category` tables (R121, 2026-11-26). Not checked: the editor is not built.
+**Evidence:** Schema 3 holds `exercise.rest_seconds` (null for Default, 0 for None), `exercise.note` and the `category` and `exercise_category` tables (R121, 2026-11-26). The wording was signed off by the owner on the 6T's exercise gallery (2026-12-11).
 
 **Acceptance:** Plank can be made with 60 s rest, a note and the category "core", and the session shows its note; a new exercise's rest reads "Default".
 
 **Not:** The editor as one sentence whose underlined words are its controls: the form beat it in the trial (2026-10-30). "None" as the starting value: it would switch rests off for every new exercise.
 
-**Since:** 2026-11-26 · owner · agreed rewording
+**Since:** 2026-12-11 · owner · agreed rewording
 
 ### D-R104 · How the type is chosen in the editor
 
-**Rule:** "New exercise" first asks "What kind of exercise?" in a sheet with the four types (pattern 1.1); the form then shows the type as a plain line with "Change", whose touch target sits on R50's step 1. Changing it later follows R101.
+**Rule:** "New exercise" first asks "What kind of exercise?" in a sheet with the four types below, each with its line (pattern 1.1); the form then shows the type as a plain line with "Change", whose touch target sits on R50's step 1. Changing it later follows R101.
 
 **Why:** Pattern 1.1 scored highest on the owner's axes from outside references (3.17, against 3.06 for 1.4, the inline segmented bar; `research/refs-2026-11-01/score/results.html`), and it fits a job done rarely, at the start (R01).
 
-**Evidence:** `app-register-layout` supports 1.1 asked in a sheet: its low consistency score (2.3 against 3.7) came from a centred dialog stacked over the add sheet (skill review, 2026-11-26).
+**Values:**
+
+| Kind | Name | Line |
+|---|---|---|
+| `DYNAMIC` | "Dynamic" | "Reps and weight" |
+| `ISOMETRIC` | "Isometric hold" | "Held for a time" |
+| `TIMED` | "Timed" | "Done for a time" |
+| `DISTANCE` | "Distance" | "Covered a distance" |
+
+**Evidence:** `app-register-layout` supports 1.1 asked in a sheet: its low consistency score (2.3 against 3.7) came from a centred dialog stacked over the add sheet (skill review, 2026-11-26). The names and lines were signed off by the owner on the 6T's exercise gallery (2026-12-11).
 
 **Acceptance:** "New exercise" opens the type sheet before the form, and the form shows the picked type with "Change".
 
 **Not:** A centred dialog: stacked over the add sheet, it is a second kind of overlay. Pattern 1.4, the inline segmented bar (3.06).
 
-**Since:** 2026-11-26 · builder · own words
+**Since:** 2026-12-11 · owner · agreed rewording
 
 ### D-R105 · How modules are picked in the editor
 
@@ -2045,7 +2074,7 @@ Shape, line, elevation and motion (the same at both densities):
 
 ### D-R106 · How categories are picked in the editor
 
-**Rule:** A "Categories" row shows the picked categories as chips and "+ Add", which opens a sheet with a search box, every category as a checkbox row A-Z, a "Create x" row and Done (pattern 3.3).
+**Rule:** A "Categories" row shows the picked categories as chips and "+ Add", which opens a sheet with a search box hinted "Search or create", every category as a checkbox row A-Z, a "Create x" row naming the typed word and Done (pattern 3.3).
 
 **Why:** Pattern 3.3 scored 3.28 on the owner's axes (`research/refs-2026-11-01/score/results.html`).
 
@@ -2055,7 +2084,7 @@ Shape, line, elevation and motion (the same at both densities):
 
 **Not:** A type-ahead field in the form: R103 had one until 2026-11-26.
 
-**Since:** 2026-11-26 · builder · own words
+**Since:** 2026-12-11 · owner · agreed rewording
 
 ### D-R107 · How optional fields show
 
@@ -2229,7 +2258,7 @@ Shape, line, elevation and motion (the same at both densities):
 - R84 · Wiring by hand: `AppContainerTest` checks the open happens off the main thread and once.
 - R85 · Edge to edge: The 6T golden shows the tab bar's surface under the navigation buttons; `SideInsetsTest` keeps the choice and a tab clear of side buttons.
 - R86 · The shared data core: The `:data` store tests (`SettingsTest`, `ExercisesTest`, `SessionsTest`) pass.
-- R87 · Starting while a session is open: `startingWhileOneIsOpenResumesIt` passes; it was red on the old refusal.
+- R87 · Starting while a session is open: `startingWhileOneIsOpenResumesIt` passes; it was red on the old refusal. `anIdleSessionKeptForItsNoteIsNotResumed` passes.
 - R88 · Tab screens at larger font sizes: G1-G5 pass on all 144 tab pages.
 - R89 · Tab roots without screens: Each unbuilt tab's root shows its name; `AppShellTest.eachTabShowsItsRoot` reaches every root.
 - R90 · The module choice screen: `ModuleChoiceScreenTest` and the goldens pass.
@@ -2240,10 +2269,10 @@ Shape, line, elevation and motion (the same at both densities):
 - R95 · Session names: A session started on a Tuesday at 08:00 is "Tuesday morning", and one at 00:30 on a Wednesday "Wednesday night"; at 360 dp and font size 2.0 it shortens only if the full name does not fit.
 - R96 · The resume card: With a session open, Start shows the resume card and no module card; "End/Save" at 09:40 on a session whose last set was at 08:31 leaves it STOPPED_EARLY, ended at 08:31; Start opened at 18:00 on a session whose last set was at 08:31 the same day closes it at 08:31 and shows the module cards; Start opened 3 h 1 min after a session with nothing logged began leaves no session; a session started at 23:30 with a set at 00:05 still shows the resume card at 00:15.
 - R97 · Start's date line: On 2026-10-20 the line reads "Tuesday 20 October".
-- R99 · Where exercises are made and managed: The add sheet has no edit action; More lists the exercises grouped by module in R19's order, then "Other", then "Archived", the latest used first in each, each opening its editor; an exercise with no module is listed under "Other".
+- R99 · Where exercises are made and managed: The add sheet has no edit action; More lists the exercises grouped by module in R19's order, then "Other", then "Archived", the latest used first in each, each opening its editor; an exercise with no module is listed under "Other"; an exercise tagged Strength and Mobility and balance is listed under both; with no exercise More reads "Nothing here." and "New exercise" opens the type sheet.
 - R100 · The add sheet: Tapping a row twice leaves every row's position unchanged; an exercise added before the sheet opened is not listed; opened from a Strength session, the sheet lists Strength's exercises at once, the last used first.
 - R101 · Changing an exercise's type: Switching the type of an exercise with logged sets shows the question naming the picked type, and "Keep" leaves the type unchanged; switching its per-side setting shows the per-side question; an Isometric exercise offers no partial-reps switch.
-- R102 · Editing an exercise: Saving "plank" beside "Plank" shows the refusal; an archived exercise moves to "Archived" with its sets kept in History, and "Bring it back" there returns it to its group; saving "Plank" while "Plank" is archived offers "Bring it back", and taking it lists the exercise again with its sets.
+- R102 · Editing an exercise: Saving with an empty name shows "Give it a name." and saves nothing; saving "plank" beside "Plank" shows the refusal; an archived exercise moves to "Archived" with its sets kept in History, and "Bring it back" there returns it to its group; saving "Plank" while "Plank" is archived offers "Bring it back", and taking it lists the exercise again with its sets.
 - R103 · Exercise editor fields: Plank can be made with 60 s rest, a note and the category "core", and the session shows its note; a new exercise's rest reads "Default".
 - R104 · How the type is chosen in the editor: "New exercise" opens the type sheet before the form, and the form shows the picked type with "Change".
 - R105 · How modules are picked in the editor: Picking and unpicking each module chip leaves every chip where it was, at 360 and 384 dp and font sizes 1.0 and 2.0.

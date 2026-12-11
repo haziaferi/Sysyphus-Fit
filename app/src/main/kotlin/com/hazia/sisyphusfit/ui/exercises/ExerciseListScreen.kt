@@ -43,7 +43,7 @@ fun groupTitle(key: GroupKey): String = when (key) {
 }
 
 /**
- * More's exercises (SPEC:R99): "New exercise" (provisional), then each group under its eyebrow, its
+ * More's exercises (SPEC:R99): "New exercise", then each group under its eyebrow, its
  * rows opening the editor; archived rows carry "Bring it back" instead. Empty, it reads "Nothing here." with "New
  * exercise" (SPEC:R51). An Undo after an archive sits in the bottom zone (SPEC:R129).
  */

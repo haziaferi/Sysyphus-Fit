@@ -41,7 +41,7 @@ import com.hazia.sisyphusfit.ui.theme.Theme
 import com.hazia.sisyphusfit.ui.theme.Tokens
 import com.hazia.sisyphusfit.ui.theme.sisifo
 
-/** A type as the person reads it (provisional wording): its name and one plain line (SPEC:R104). */
+/** A type as the person reads it: its name and one plain line (SPEC:R104). */
 data class KindText(val name: String, val line: String)
 
 val KindTexts: Map<ExerciseKind, KindText> = mapOf(

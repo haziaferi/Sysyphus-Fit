@@ -91,6 +91,20 @@ class ExercisesTest {
         assertEquals(0L, db.count("SELECT count(*) FROM exercise_category"))
     }
 
+    // SPEC:R103: the editor's new exercise is written whole, in one save; an id or archived flag on the draft is ignored.
+    @Test fun createWritesEveryField() = runBlocking {
+        val core = store.createCategory("core")
+        val draft = Exercise("ignored", " Plank ", ExerciseKind.ISOMETRIC, true, showPartialReps = true, setOf(Module.STRENGTH),
+            restSeconds = 60, note = "Elbows under shoulders", categories = listOf(core), archived = true)
+        val id = store.create(draft)
+        assertEquals(
+            Exercise(id, "Plank", ExerciseKind.ISOMETRIC, true, false, setOf(Module.STRENGTH), 60, "Elbows under shoulders", listOf(core)),
+            store.byId(id),
+        )
+        assertFailsWith<IllegalArgumentException> { store.create(draft.copy(name = "plank")) }
+        Unit
+    }
+
     // SPEC:R99: the list knows when each exercise was last used, and which are archived.
     @Test fun theListKnowsLastUseAndArchive() = runBlocking {
         val squat = store.add("Squat", ExerciseKind.DYNAMIC, false, setOf(Module.STRENGTH))

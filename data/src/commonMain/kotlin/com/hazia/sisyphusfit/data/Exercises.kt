@@ -169,31 +169,41 @@ class ExerciseStore(private val db: Db, private val clock: WallClock) {
         return Category(row.id, row.name)
     }
 
-    /** Throws [IllegalArgumentException] unless [checkName] says Free, so no screen can save a clash by mistake. */
-    suspend fun add(name: String, kind: ExerciseKind, sided: Boolean, modules: Set<Module>): String {
-        requireFree(name, exceptId = null)
+    suspend fun add(name: String, kind: ExerciseKind, sided: Boolean, modules: Set<Module>): String =
+        create(Exercise("", name, kind, sided, showPartialReps = false, modules = modules))
+
+    /**
+     * A new exercise with every field [draft] sets, its id and archived flag ignored. Throws [IllegalArgumentException]
+     * unless [checkName] says Free, so no screen can save a clash by mistake.
+     */
+    suspend fun create(draft: Exercise): String {
+        requireFree(draft.name, exceptId = null)
         val id = Ids.ulid(clock.now())
-        val row = ExerciseEntity(id, cleanName(name), kind.name, sided, archived = false)
-        db().exerciseDao().save(row, tags(id, modules), emptyList(), isNew = true)
+        write(draft.copy(id = id), isNew = true)
         return id
     }
 
     /** Archiving has its own calls. */
     suspend fun update(exercise: Exercise) {
         requireFree(exercise.name, exceptId = exercise.id)
-        val dao = db().exerciseDao()
-        val current = checkNotNull(dao.byId(exercise.id)) { "no exercise ${exercise.id}" }
-        val row = current.copy(
-            name = cleanName(exercise.name),
-            kind = exercise.kind.name,
-            sided = exercise.sided,
+        write(exercise, isNew = false)
+    }
+
+    // An update keeps the stored archived flag (ExerciseDao.save).
+    private suspend fun write(e: Exercise, isNew: Boolean) {
+        val row = ExerciseEntity(
+            id = e.id,
+            name = cleanName(e.name),
+            kind = e.kind.name,
+            sided = e.sided,
+            archived = false,
             // SPEC:R101: partial reps are offered on Dynamic exercises only, so any other type saves the switch off.
-            showPartialReps = exercise.showPartialReps && exercise.kind == ExerciseKind.DYNAMIC,
-            restSeconds = exercise.restSeconds,
-            note = exercise.note?.takeIf { it.isNotBlank() },
+            showPartialReps = e.showPartialReps && e.kind == ExerciseKind.DYNAMIC,
+            restSeconds = e.restSeconds,
+            note = e.note?.takeIf { it.isNotBlank() },
         )
-        val links = exercise.categories.distinctBy { it.id }.map { ExerciseCategoryEntity(Ids.ulid(clock.now()), exercise.id, it.id) }
-        dao.save(row, tags(exercise.id, exercise.modules), links, isNew = false)
+        val links = e.categories.distinctBy { it.id }.map { ExerciseCategoryEntity(Ids.ulid(clock.now()), e.id, it.id) }
+        db().exerciseDao().save(row, tags(e.id, e.modules), links, isNew)
     }
 
     suspend fun archive(id: String) = db().exerciseDao().archive(id)

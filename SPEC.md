@@ -945,11 +945,11 @@ SisyphusFit organises and tracks near-daily movement and training, built from tr
 
 **Rule:** Wording and charts never judge: no streaks, "Nothing here." when a list is empty, followed by the one neutral action that fills it where there is one ("Log afterwards"), and charts and tracking are part of the app, never presented as success against failure. "No judgement" is how the app is built, never something it says, and mechanics a module has anyway (routines) are not named.
 
-**Evidence:** The action after "Nothing here." follows `app-register-layout`'s requirement that an empty state names the next step (skill review, 2026-11-26).
+**Evidence:** The action after "Nothing here." follows `app-register-layout`'s requirement that an empty state names the next step (skill review, 2026-11-26). More's empty exercise list reads "Nothing here." above "New exercise" (golden `exercises-empty-*`, `ExerciseListViewModelTest.nothingIsShownUntilTheListIsRead`, 2026-12-11).
 
 **Acceptance:** No screen text praises, blames or counts missed days; the empty state reads "Nothing here.", with its action where the list has one.
 
-**Since:** 2026-11-26 · owner · agreed rewording
+**Since:** 2026-12-11 · owner · agreed rewording
 
 ### D-R52 · Gates G1-G5
 
@@ -1008,7 +1008,7 @@ SisyphusFit organises and tracks near-daily movement and training, built from tr
 | archive (R102) | a quiet pill at the foot of Edit | "Archived Plank" with "Undo", on More's list; later, "Bring it back" in More's "Archived" group (R99) |
 | delete (R45) | last on the import, export and delete screen | a sheet naming what is deleted, with "Delete" and "Keep" |
 
-**Evidence:** `app-register-layout`'s mis-tap safety and order requirements (a destructive row last, spaced or confirmed, so a tap aimed at a neighbour lands on it under 5% of the time), skill review 2026-11-26. Not checked: none of these controls is built.
+**Evidence:** `app-register-layout`'s mis-tap safety and order requirements (a destructive row last, spaced or confirmed, so a tap aimed at a neighbour lands on it under 5% of the time), skill review 2026-11-26. The archive is built: `UndoBarTest` times the Undo against "Time to take action", `ExerciseFlowTest.archiveShowsUndoAndUndoRestores` archives from Edit and restores with Undo, and `ExerciseListViewModelTest.undoGoneKeepsTheArchive` keeps it once the time runs out or the list is left (2026-12-11). Not checked: "End/Save" and delete are not built.
 
 **Acceptance:** Each control's screen test finds it last in its group and at least 16 dp from the main action; Undo within 10 s restores the session or the exercise as it was, and with a longer "Time to take action" the Undo stays that long; deleting asks first.
 
@@ -1923,7 +1923,7 @@ Shape, line, elevation and motion (the same at both densities):
 | an exercise with two or more modules | listed under each of its groups, the same row in each |
 | no exercise yet | "Nothing here." above the "New exercise" pill (R51) |
 
-**Evidence:** The groups follow Start's order and the exercises the add sheet's, so a list repeated across screens keeps one order (`app-register-layout`, skill review 2026-11-26). The wording and the two layout rows were signed off by the owner on the 6T's exercise gallery (2026-12-11).
+**Evidence:** The groups follow Start's order and the exercises the add sheet's, so a list repeated across screens keeps one order (`app-register-layout`, skill review 2026-11-26). The wording and the two layout rows were signed off by the owner on the 6T's exercise gallery (2026-12-11). `ExerciseGroupsTest` (order and groups), `ExerciseFlowTest.moreMakesAnExercise` (made from More, listed under both its modules) and `ExerciseListViewModelTest.bringBackReturnsItToItsGroup` (2026-12-11). Not checked: the add sheet is not built.
 
 **Acceptance:** The add sheet has no edit action; More lists the exercises grouped by module in R19's order, then "Other", then "Archived", the latest used first in each, each opening its editor; an exercise with no module is listed under "Other"; an exercise tagged Strength and Mobility and balance is listed under both; with no exercise More reads "Nothing here." and "New exercise" opens the type sheet.
 
@@ -1975,13 +1975,13 @@ Shape, line, elevation and motion (the same at both densities):
 | line | "Logged sets keep their numbers; the comparison skips them." |
 | buttons | "Change" and "Keep"; TalkBack reads "Change" as "Change Squat to" and the new state |
 
-**Evidence:** Pattern 7.3 of the editor round, scored 2.93 against 2.91 for editable with no warning (`research/refs-2026-11-01/score/results.html`). The wording: three independent design-critique passes (2026-12-08) found that one question for both controls asked about the type after a per-side switch, and that the line left out what the change costs.
+**Evidence:** Pattern 7.3 of the editor round, scored 2.93 against 2.91 for editable with no warning (`research/refs-2026-11-01/score/results.html`). The wording: three independent design-critique passes (2026-12-08) found that one question for both controls asked about the type after a per-side switch, and that the line left out what the change costs. `ExerciseEditorViewModelTest.aLoggedExerciseAsksBeforeItsTypeChanges`, `aLoggedExerciseAsksBeforeItsPerSideChanges` and `withNoLoggedSetsTheTypeChangesAtOnce`; `ExercisesTest.aTypeChangeKeepsLoggedSetsAsTheyWere` and `partialRepsGoOffWithDynamic` (2026-12-11).
 
 **Acceptance:** Switching the type of an exercise with logged sets shows the question naming the picked type, and "Keep" leaves the type unchanged; switching its per-side setting shows the per-side question; an Isometric exercise offers no partial-reps switch.
 
 **Not:** Locked after the first logged set (settled 2026-10-30): a wrong type then needed a new exercise. Editable with no warning: one stray tap would change a logged exercise. "Change how it's logged?": it names neither control. "Count it per side?" over "Keep": "Keep" then reads as keeping it per side.
 
-**Since:** 2026-12-08 · owner · agreed rewording
+**Since:** 2026-12-11 · owner · agreed rewording
 
 ### D-R102 · Editing an exercise
 
@@ -2000,7 +2000,7 @@ Shape, line, elevation and motion (the same at both densities):
 | Back with unsaved changes | a one-line sheet "Discard your changes?" with Discard and Keep editing |
 | look | the stone language, judged on the 6T |
 
-**Evidence:** The screens and their wording were signed off by the owner on the 6T's exercise gallery (2026-12-11).
+**Evidence:** The screens and their wording were signed off by the owner on the 6T's exercise gallery (2026-12-11). `ExerciseEditorViewModelTest` (no name, a taken name, an archived name brought back into the editor, the exercise's own modules offered, Back with and without changes) and `ExerciseFlowTest` (discard, archive) on real stores; the name is checked inside the save (`ExercisesTest.twoQuickSavesMakeOneExercise`), 2026-12-11.
 
 **Acceptance:** Saving with an empty name shows "Give it a name." and saves nothing; saving "plank" beside "Plank" shows the refusal; an archived exercise moves to "Archived" with its sets kept in History, and "Bring it back" there returns it to its group; saving "Plank" while "Plank" is archived offers "Bring it back", and taking it lists the exercise again with its sets.
 
@@ -2027,7 +2027,7 @@ Shape, line, elevation and motion (the same at both densities):
 | main bar | "Save" | |
 | archive | "Archive" | R102 |
 
-**Evidence:** Schema 3 holds `exercise.rest_seconds` (null for Default, 0 for None), `exercise.note` and the `category` and `exercise_category` tables (R121, 2026-11-26). The wording was signed off by the owner on the 6T's exercise gallery (2026-12-11).
+**Evidence:** Schema 3 holds `exercise.rest_seconds` (null for Default, 0 for None), `exercise.note` and the `category` and `exercise_category` tables (R121, 2026-11-26). The wording was signed off by the owner on the 6T's exercise gallery (2026-12-11). `ExerciseEditorViewModelTest.saveMakesTheExerciseWithEveryField` makes Plank with 60 s, a note and "core" through the editor, and `ExercisesTest.createWritesEveryField` writes them in one save (2026-12-11). Not checked: the session is not built, so no screen shows the note there.
 
 **Acceptance:** Plank can be made with 60 s rest, a note and the category "core", and the session shows its note; a new exercise's rest reads "Default".
 
@@ -2050,7 +2050,7 @@ Shape, line, elevation and motion (the same at both densities):
 | `TIMED` | "Timed" | "Done for a time" |
 | `DISTANCE` | "Distance" | "Covered a distance" |
 
-**Evidence:** `app-register-layout` supports 1.1 asked in a sheet: its low consistency score (2.3 against 3.7) came from a centred dialog stacked over the add sheet (skill review, 2026-11-26). The names and lines were signed off by the owner on the 6T's exercise gallery (2026-12-11).
+**Evidence:** `app-register-layout` supports 1.1 asked in a sheet: its low consistency score (2.3 against 3.7) came from a centred dialog stacked over the add sheet (skill review, 2026-11-26). The names and lines were signed off by the owner on the 6T's exercise gallery (2026-12-11). `ExerciseEditorViewModelTest.aNewExerciseOpensOnTheTypeSheet` and `ExerciseFlowTest.moreMakesAnExercise` (2026-12-11).
 
 **Acceptance:** "New exercise" opens the type sheet before the form, and the form shows the picked type with "Change".
 
@@ -2064,13 +2064,13 @@ Shape, line, elevation and motion (the same at both densities):
 
 **Why:** Pattern 2.2 scored 3.23 on the owner's axes (`research/refs-2026-11-01/score/results.html`).
 
-**Evidence:** `app-register-layout` supports 2.2 only with the width kept: as drawn, a picked module chip moved to another line (`measure.json`), a row moving under the finger (skill review, 2026-11-26).
+**Evidence:** `app-register-layout` supports 2.2 only with the width kept: as drawn, a picked module chip moved to another line (`measure.json`), a row moving under the finger (skill review, 2026-11-26). `PiecesTest.aChipKeepsItsWidthWhenPicked` and `pickingAChipMovesNoOtherChip` at 360 dp and font size 2.0 (2026-11-27).
 
 **Acceptance:** Picking and unpicking each module chip leaves every chip where it was, at 360 and 384 dp and font sizes 1.0 and 2.0.
 
 **Not:** Chips that widen when picked: one moved to the next line.
 
-**Since:** 2026-11-26 · owner · agreed rewording
+**Since:** 2026-12-11 · owner · agreed rewording
 
 ### D-R106 · How categories are picked in the editor
 
@@ -2078,7 +2078,7 @@ Shape, line, elevation and motion (the same at both densities):
 
 **Why:** Pattern 3.3 scored 3.28 on the owner's axes (`research/refs-2026-11-01/score/results.html`).
 
-**Evidence:** `app-register-layout` supports it: the least scroll (64 dp), the picks visible in the form, and the app's own sheet (skill review, 2026-11-26).
+**Evidence:** `app-register-layout` supports it: the least scroll (64 dp), the picks visible in the form, and the app's own sheet (skill review, 2026-11-26). `ExercisesTest.creatingATakenNameReturnsIt` and `theSearchMatchesTheStartOfAnyWord`; the editor makes and picks "core" in `ExerciseEditorViewModelTest.saveMakesTheExerciseWithEveryField` (2026-12-11).
 
 **Acceptance:** Plank gets "core" through "+ Add", typing "co", ticking "core" and Done, and the form shows "core"; "Create cardio" makes the category and picks it.
 
@@ -2092,13 +2092,13 @@ Shape, line, elevation and motion (the same at both densities):
 
 **Why:** Pattern 4.2 wins on the judged axes (3.17); 4.1, everything up front marked "(optional)", led overall (3.26) on familiarity and a code-size proxy (`research/refs-2026-11-01/score/results.html`).
 
-**Evidence:** `app-register-layout` picks 4.2: making exercises is rare (R01), so its extra taps cost little, every field comes within 46 dp of the first screen against 174 dp, and at 360 dp and font size 2.0 the form scrolls 352 dp against 702; it also matches R106 and R108 (skill review, 2026-11-26).
+**Evidence:** `app-register-layout` picks 4.2: making exercises is rare (R01), so its extra taps cost little, every field comes within 46 dp of the first screen against 174 dp, and at 360 dp and font size 2.0 the form scrolls 352 dp against 702; it also matches R106 and R108 (skill review, 2026-11-26). Built as value rows and gated by `ExerciseScreensGateTest` with 20 goldens (2026-11-27).
 
 **Acceptance:** At 384 dp and font size 1.0, every field of a new exercise's form starts within 46 dp of the first screen.
 
 **Not:** Pattern 4.1: more scroll on a rare job, its lead from familiarity rather than from a requirement.
 
-**Since:** 2026-11-26 · builder · own words
+**Since:** 2026-12-11 · builder · own words
 
 ### D-R108 · How the default rest is picked
 
@@ -2106,13 +2106,13 @@ Shape, line, elevation and motion (the same at both densities):
 
 **Why:** Pattern 5.1 scored 3.37 on the owner's axes, 5.2, the chips inline, 3.34 (`research/refs-2026-11-01/score/results.html`).
 
-**Evidence:** `app-register-layout` supports it: mis-tap safety 3.7 against 2.8, and the inline chips widened 24.9 dp when picked (skill review, 2026-11-26).
+**Evidence:** `app-register-layout` supports it: mis-tap safety 3.7 against 2.8, and the inline chips widened 24.9 dp when picked (skill review, 2026-11-26). `RestSheet` over `OptionList`; `ExerciseEditorViewModelTest` picks 60 s and 90 s (2026-12-11).
 
 **Acceptance:** Tapping the row, then "60 s", closes the list and the row reads "Default rest · 60 s".
 
 **Not:** Pattern 5.2: the chips widen when picked.
 
-**Since:** 2026-11-26 · owner · agreed rewording
+**Since:** 2026-12-11 · owner · agreed rewording
 
 ### D-R109 · How notes are written
 
@@ -2120,11 +2120,11 @@ Shape, line, elevation and motion (the same at both densities):
 
 **Why:** Pattern 6.3 scored 3.56, the only clear win of the round (`research/refs-2026-11-01/score/results.html`).
 
-**Evidence:** `app-register-layout` supports it (skill review, 2026-11-26).
+**Evidence:** `app-register-layout` supports it (skill review, 2026-11-26). `PiecesTest.aGrowingBoxShowsFiveLinesWhole` (2026-11-27).
 
 **Acceptance:** A five-line note shows whole in the form, with no scrolling inside the box.
 
-**Since:** 2026-11-26 · builder · own words
+**Since:** 2026-12-11 · builder · own words
 
 ### D-R111 · How the add sheet adds
 

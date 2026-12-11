@@ -335,3 +335,15 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-12-11 · R104 · changed · the four types' names and lines · owner
 - 2026-12-11 · R106 · changed · search hint "Search or create" · owner
 - 2026-12-11 · R129 · changed · archive's Undo reads "Archived Plank" with "Undo" · owner
+- 2026-12-11 · R51 · changed · evidence: More's empty exercise list · builder
+- 2026-12-11 · R99 · changed · evidence: ExerciseGroupsTest, ExerciseFlowTest, ExerciseListViewModelTest · builder
+- 2026-12-11 · R101 · changed · evidence: ExerciseEditorViewModelTest's type and per-side questions · builder
+- 2026-12-11 · R102 · changed · evidence: ExerciseEditorViewModelTest and ExerciseFlowTest on real stores · builder
+- 2026-12-11 · R103 · changed · evidence: Plank made through the editor; ExerciseStore.create · builder
+- 2026-12-11 · R104 · changed · evidence: the type sheet opens first · builder
+- 2026-12-11 · R105 · changed · evidence: PiecesTest's chip width and position · builder
+- 2026-12-11 · R106 · changed · evidence: categories made and picked through the editor · builder
+- 2026-12-11 · R107 · changed · evidence: built as value rows, gated · builder
+- 2026-12-11 · R108 · changed · evidence: RestSheet; rests picked in the editor test · builder
+- 2026-12-11 · R109 · changed · evidence: PiecesTest's growing box · builder
+- 2026-12-11 · R129 · changed · evidence: archive and Undo built; End/Save and delete not · builder

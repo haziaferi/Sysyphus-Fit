@@ -347,3 +347,5 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-12-11 · R108 · changed · evidence: RestSheet; rests picked in the editor test · builder
 - 2026-12-11 · R109 · changed · evidence: PiecesTest's growing box · builder
 - 2026-12-11 · R129 · changed · evidence: archive and Undo built; End/Save and delete not · builder
+- 2026-12-11 · R106 · changed · evidence: a category made just before Done or Save is kept · builder
+- 2026-12-11 · R129 · changed · evidence: Undo kept when the phone turns · builder

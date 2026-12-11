@@ -1008,7 +1008,7 @@ SisyphusFit organises and tracks near-daily movement and training, built from tr
 | archive (R102) | a quiet pill at the foot of Edit | "Archived Plank" with "Undo", on More's list; later, "Bring it back" in More's "Archived" group (R99) |
 | delete (R45) | last on the import, export and delete screen | a sheet naming what is deleted, with "Delete" and "Keep" |
 
-**Evidence:** `app-register-layout`'s mis-tap safety and order requirements (a destructive row last, spaced or confirmed, so a tap aimed at a neighbour lands on it under 5% of the time), skill review 2026-11-26. The archive is built: `UndoBarTest` times the Undo against "Time to take action", `ExerciseFlowTest.archiveShowsUndoAndUndoRestores` archives from Edit and restores with Undo, and `ExerciseListViewModelTest.undoGoneKeepsTheArchive` keeps it once the time runs out or the list is left (2026-12-11). Not checked: "End/Save" and delete are not built.
+**Evidence:** `app-register-layout`'s mis-tap safety and order requirements (a destructive row last, spaced or confirmed, so a tap aimed at a neighbour lands on it under 5% of the time), skill review 2026-11-26. The archive is built: `UndoBarTest` times the Undo against "Time to take action", `ExerciseFlowTest.archiveShowsUndoAndUndoRestores` archives from Edit and restores with Undo, and `ExerciseListViewModelTest.undoGoneKeepsTheArchive` keeps it once the time runs out or the list is left, and `ExerciseFlowTest.rotationKeepsTheUndo` keeps the Undo when the phone turns (2026-12-11). Not checked: "End/Save" and delete are not built.
 
 **Acceptance:** Each control's screen test finds it last in its group and at least 16 dp from the main action; Undo within 10 s restores the session or the exercise as it was, and with a longer "Time to take action" the Undo stays that long; deleting asks first.
 
@@ -2078,7 +2078,7 @@ Shape, line, elevation and motion (the same at both densities):
 
 **Why:** Pattern 3.3 scored 3.28 on the owner's axes (`research/refs-2026-11-01/score/results.html`).
 
-**Evidence:** `app-register-layout` supports it: the least scroll (64 dp), the picks visible in the form, and the app's own sheet (skill review, 2026-11-26). `ExercisesTest.creatingATakenNameReturnsIt` and `theSearchMatchesTheStartOfAnyWord`; the editor makes and picks "core" in `ExerciseEditorViewModelTest.saveMakesTheExerciseWithEveryField` (2026-12-11).
+**Evidence:** `app-register-layout` supports it: the least scroll (64 dp), the picks visible in the form, and the app's own sheet (skill review, 2026-11-26). `ExercisesTest.creatingATakenNameReturnsIt` and `theSearchMatchesTheStartOfAnyWord`; the editor makes and picks "core" in `ExerciseEditorViewModelTest.saveMakesTheExerciseWithEveryField`; a category made just before "Done" or "Save" is kept, and the closed sheet stays closed (`aCategoryMadeAsTheSheetClosesStaysClosedAndPicked`, `saveRightAfterCreatingACategoryKeepsIt`) (2026-12-11).
 
 **Acceptance:** Plank gets "core" through "+ Add", typing "co", ticking "core" and Done, and the form shows "core"; "Create cardio" makes the category and picks it.
 

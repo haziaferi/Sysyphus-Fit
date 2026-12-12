@@ -34,6 +34,15 @@ class RoutineListsTest {
         assertEquals(emptyList(), todayRoutines(list, DayOfWeek.TUESDAY).ids())
     }
 
+    // SPEC:R131: the value logged most often, a tie going to the value of the latest set among the tied ones.
+    @Test fun mostFrequentTieGoesToTheLaterSet() {
+        assertEquals(10L, mostFrequent(listOf(10, 10, 8)))
+        assertEquals(8L, mostFrequent(listOf(10, 8)))
+        assertEquals(8L, mostFrequent(listOf(8, 10, 10, 8)))
+        assertEquals(12L, mostFrequent(listOf(12)))
+        assertEquals(null, mostFrequent(emptyList()))
+    }
+
     @Test fun archivedNeverInToday() {
         val list = listOf(r("A", 0, weekdays = 0b1111111, archived = true), r("B", 1, weekdays = 0b1111111))
         assertEquals(listOf("B"), todayRoutines(list, DayOfWeek.WEDNESDAY).ids())

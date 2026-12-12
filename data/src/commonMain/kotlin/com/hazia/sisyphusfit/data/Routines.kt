@@ -10,6 +10,7 @@ import androidx.room.Update
 import com.hazia.sisyphusfit.core.Ids
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 
@@ -180,6 +181,38 @@ class RoutineStore(private val db: Db, private val clock: WallClock) {
         }
         db().routineDao().save(row, items, isNew = routine.id == null)
         return id
+    }
+
+    /**
+     * SPEC:R131: an unsaved, unnamed routine holding [sessionId]'s exercises in the order of each one's first set, with
+     * the person's own numbers (R43). Sets is the count of its sets, per side the side done most; each measure its type
+     * takes is the value logged most often ([mostFrequent]); rest is the exercise's own. No sets, or no such session:
+     * no items.
+     */
+    suspend fun draftFromSession(sessionId: String): Routine {
+        val d = db()
+        val sets = d.sessionDao().sets(sessionId).first()
+        val items = sets.groupBy { it.exerciseId }.mapNotNull { (exerciseId, done) ->
+            val exercise = d.exerciseDao().byId(exerciseId) ?: return@mapNotNull null
+            val kind = ExerciseKind.entries.firstOrNull { it.name == exercise.kind } ?: return@mapNotNull null
+            fun most(value: (LoggedSetEntity) -> Long?) = mostFrequent(done.mapNotNull(value))
+            val dynamic = kind == ExerciseKind.DYNAMIC
+            val timed = kind == ExerciseKind.ISOMETRIC || kind == ExerciseKind.TIMED
+            RoutineItem(
+                id = null,
+                exerciseId = exerciseId,
+                exerciseName = exercise.name,
+                kind = kind,
+                sided = exercise.sided,
+                targetSets = if (exercise.sided) done.groupingBy { it.side }.eachCount().values.max() else done.size,
+                targetReps = if (dynamic) most { it.reps?.toLong() }?.toInt() else null,
+                targetWeightGrams = if (dynamic) most { it.weightGrams } else null,
+                targetSeconds = if (timed) most { it.seconds?.toLong() }?.toInt() else null,
+                targetDistanceMetres = if (kind == ExerciseKind.DISTANCE) most { it.distanceMetres?.toLong() }?.toInt() else null,
+                restSeconds = null,
+            )
+        }
+        return Routine(id = null, name = "", weekdays = 0, archived = false, items = items)
     }
 
     /** SPEC:R130: an archived routine leaves the list; its sessions stay. */

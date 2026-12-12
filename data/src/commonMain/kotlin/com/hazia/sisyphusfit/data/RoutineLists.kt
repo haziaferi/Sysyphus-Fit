@@ -19,6 +19,16 @@ fun routineOrder(list: List<ListedRoutine>): List<ListedRoutine> = list
 fun archivedRoutines(list: List<ListedRoutine>): List<ListedRoutine> =
     list.filter { it.routine.archived }.sortedByDescending { it.position }
 
+/**
+ * SPEC:R131: the value that occurs most often in [values] (oldest first); a tie goes to the tied value whose last
+ * occurrence is latest. Null for no values.
+ */
+fun mostFrequent(values: List<Long>): Long? {
+    val counts = values.groupingBy { it }.eachCount()
+    val most = counts.values.maxOrNull() ?: return null
+    return values.last { counts.getValue(it) == most }
+}
+
 /** SPEC:R94: the routines whose days include [day] (bit 0 = Monday ... bit 6 = Sunday, SPEC:R28), in [routineOrder]. */
 fun todayRoutines(list: List<ListedRoutine>, day: DayOfWeek): List<ListedRoutine> =
     routineOrder(list).filter { it.routine.weekdays and (1 shl (day.isoDayNumber - 1)) != 0 }

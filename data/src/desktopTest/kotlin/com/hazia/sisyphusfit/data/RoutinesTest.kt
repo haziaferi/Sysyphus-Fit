@@ -188,6 +188,105 @@ class RoutinesTest {
         assertTrue(runCatching { db.execute("DELETE FROM exercise WHERE id = '$a'") }.isFailure)
     }
 
+    // --- SPEC:R131: a routine filled from a session's own numbers ---
+
+    private var setNo = 0
+
+    private suspend fun logged(
+        exerciseId: String,
+        kind: ExerciseKind = ExerciseKind.DYNAMIC,
+        side: String? = null,
+        reps: Int? = null,
+        grams: Long? = null,
+        seconds: Int? = null,
+        metres: Int? = null,
+    ) {
+        val n = setNo++
+        db.floorDao().addSets(listOf(LoggedSetEntity("L$n", "S1", exerciseId, n, side, reps, grams, seconds, metres, null, null, 1_000L + n, kind = kind.name)))
+    }
+
+    private fun RoutineItem.values() = listOf(exerciseName, targetSets, targetReps, targetWeightGrams, targetSeconds, targetDistanceMetres, restSeconds)
+
+    @Test fun aSessionFillsItsExercisesInOrderWithTheirNumbers() = runBlocking {
+        val squat = exercise("Squat")
+        val plank = exercise("Plank", ExerciseKind.ISOMETRIC)
+        val lunge = exercise("Lunge", sided = true)
+        session("S1", null, 500)
+        listOf(10, 10, 8).forEach { logged(squat, reps = it, grams = 40_000) }
+        repeat(3) { logged(plank, ExerciseKind.ISOMETRIC, seconds = 45) }
+        repeat(3) { logged(lunge, side = "L", reps = 8); logged(lunge, side = "R", reps = 8) }
+
+        val draft = store.draftFromSession("S1")
+        assertEquals(Routine(null, "", 0, archived = false, items = draft.items), draft)
+        assertEquals(
+            listOf(
+                listOf("Squat", 3, 10, 40_000L, null, null, null),
+                listOf("Plank", 3, null, null, 45, null, null),
+                listOf("Lunge", 3, 8, null, null, null, null),
+            ),
+            draft.items.map { it.values() },
+        )
+        assertTrue(draft.items.all { it.id == null })
+        assertEquals(listOf(false, false, true), draft.items.map { it.sided })
+        // The draft saves as it is.
+        assertEquals(3, store.byId(store.save(draft))!!.items.size)
+    }
+
+    @Test fun aTwoSetExerciseTakesItsLaterValue() = runBlocking {
+        val squat = exercise("Squat")
+        session("S1", null, 500)
+        logged(squat, reps = 10)
+        logged(squat, reps = 8)
+        assertEquals(listOf("Squat", 2, 8, null, null, null, null), store.draftFromSession("S1").items.single().values())
+    }
+
+    @Test fun perSideCountsTheSideDoneMost() = runBlocking {
+        val lunge = exercise("Lunge", sided = true)
+        session("S1", null, 500)
+        repeat(3) { logged(lunge, side = "L", reps = 8) }
+        repeat(2) { logged(lunge, side = "R", reps = 6) }
+        val item = store.draftFromSession("S1").items.single()
+        assertEquals(3, item.targetSets)
+        assertEquals(8, item.targetReps)
+    }
+
+    @Test fun anExerciseInTwoRunsCountsAllItsSets() = runBlocking {
+        val squat = exercise("Squat")
+        val plank = exercise("Plank", ExerciseKind.ISOMETRIC)
+        session("S1", null, 500)
+        logged(squat, reps = 5)
+        logged(squat, reps = 5)
+        logged(plank, ExerciseKind.ISOMETRIC, seconds = 30)
+        logged(squat, reps = 5)
+        assertEquals(listOf("Squat" to 3, "Plank" to 1), store.draftFromSession("S1").items.map { it.exerciseName to it.targetSets })
+    }
+
+    @Test fun timedFillsSecondsNotReps() = runBlocking {
+        val run = exercise("Run", ExerciseKind.TIMED)
+        val row = exercise("Row", ExerciseKind.DISTANCE)
+        session("S1", null, 500)
+        logged(run, ExerciseKind.TIMED, reps = 5, seconds = 600)
+        logged(row, ExerciseKind.DISTANCE, reps = 2, grams = 1_000, seconds = 240, metres = 1_000)
+        assertEquals(
+            listOf(listOf("Run", 1, null, null, 600, null, null), listOf("Row", 1, null, null, null, 1_000, null)),
+            store.draftFromSession("S1").items.map { it.values() },
+        )
+    }
+
+    @Test fun anArchivedExerciseIsStillFilled() = runBlocking {
+        val dip = exercise("Dip")
+        session("S1", null, 500)
+        logged(dip, reps = 12)
+        exercises.archive(dip)
+        assertEquals(listOf("Dip" to 12), store.draftFromSession("S1").items.map { it.exerciseName to it.targetReps })
+    }
+
+    @Test fun aSessionWithNoSetsGivesAnEmptyDraft() = runBlocking {
+        session("S1", null, 500)
+        assertEquals(Routine(null, "", 0, false, emptyList()), store.draftFromSession("S1"))
+        assertEquals(Routine(null, "", 0, false, emptyList()), store.draftFromSession("nope"))
+    }
+
     @Test fun theListFollowsWrites() = runBlocking {
         val a = exercise("Squat")
         assertEquals(emptyList(), store.listed().first())

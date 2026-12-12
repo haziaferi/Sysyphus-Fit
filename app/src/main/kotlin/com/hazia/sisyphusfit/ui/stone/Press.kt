@@ -51,8 +51,7 @@ val LocalShownState = staticCompositionLocalOf { ShownState.None }
 
 /**
  * The stone pieces' press and focus (SPEC:R127): pressed, [look] in [shape]; focused by keyboard or switch access, a
- * `stroke.focus` ring in `state.focus` following [shape] `stroke.focus-gap` outside it, on the ground around the piece.
- * Foundation's rectangular default never shows.
+ * ring following [shape] just outside it, on the ground around the piece. Foundation's rectangular default never shows.
  */
 data class StoneIndication(val shape: Shape, val look: PressLook = PressLook.Light) : IndicationNodeFactory {
     override fun create(interactionSource: InteractionSource): DelegatableNode = StoneIndicationNode(interactionSource, shape, look)

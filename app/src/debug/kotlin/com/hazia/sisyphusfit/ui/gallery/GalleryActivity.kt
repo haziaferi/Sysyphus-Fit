@@ -93,7 +93,7 @@ fun Gallery(startDensity: DensityMode = DensityMode.Balanced, startSheet: Boolea
                     }
                     TabBar(AppTabs, tab, { tab = it })
                 }
-                BottomSheet(sheet, onDismiss = { sheet = false }) {
+                BottomSheet(sheet, title = "Evidence note", onDismiss = { sheet = false }) {
                     Eyebrow("Evidence note")
                     Spacer(Modifier.height(Theme.space.noteHead))
                     StoneText(

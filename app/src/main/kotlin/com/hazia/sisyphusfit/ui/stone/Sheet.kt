@@ -21,11 +21,13 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -49,7 +51,7 @@ import com.hazia.sisyphusfit.ui.theme.Theme
 import com.hazia.sisyphusfit.ui.theme.Tokens
 import kotlin.math.roundToInt
 
-// The sheet's grab handle in the decided mockups (".sheet .grab": 32 x 4, 4 above and 8 below; body padding 8).
+// The sheet's grab handle as in the decided mockups.
 private val GRAB_W = 32.dp
 private val GRAB_H = 4.dp
 // A drag down past a quarter of the sheet's height, or a fling faster than Android's own sheets take as one (125 dp/s),
@@ -58,12 +60,18 @@ private const val DISMISS_FRACTION = 0.25f
 private val FLING = 125.dp
 
 /**
- * A bottom sheet (SPEC:R16, evidence notes; the labels list): `surface.page` with `radius.sheet` top corners and
- * `elevation.float`, over `shadow.scrim`. Tapping the scrim, dragging or flinging the sheet down, or system Back closes
- * it; TalkBack reads it as a pane. It slides with `motion.valley`, the app's one decided slide.
+ * A bottom sheet (SPEC:R16, evidence notes; the labels list). Tapping the scrim, dragging or flinging the sheet down,
+ * or system Back closes it; TalkBack reads it as a pane and announces [title] as it opens. It slides with
+ * `motion.valley`, the app's one decided slide.
  */
 @Composable
-fun BottomSheet(visible: Boolean, onDismiss: () -> Unit, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun BottomSheet(
+    visible: Boolean,
+    title: String,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val easing = checkNotNull(Tokens.Motion.valley.easing)
     val spec = tween<Float>(Tokens.Motion.valley.durationMs, easing = easing)
     val slide = tween<IntOffset>(Tokens.Motion.valley.durationMs, easing = easing)
@@ -93,7 +101,7 @@ fun BottomSheet(visible: Boolean, onDismiss: () -> Unit, modifier: Modifier = Mo
                 Modifier
                     .fillMaxWidth()
                     .semantics {
-                        paneTitle = "Sheet"
+                        paneTitle = title
                         isTraversalGroup = true
                         dismiss { onDismiss(); true }
                     }
@@ -113,7 +121,8 @@ fun BottomSheet(visible: Boolean, onDismiss: () -> Unit, modifier: Modifier = Mo
                     .offset { IntOffset(0, drag.roundToInt()) }
                     .elevation(Tokens.Elevation.float, shape)
                     .background(Tokens.Colors.surfacePage, shape)
-                    .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
+                    // Above the keyboard while it is up (the search box), above the navigation buttons otherwise.
+                    .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars).only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
                     .padding(horizontal = Theme.space.gutter, vertical = 8.dp),
             ) {
                 Box(

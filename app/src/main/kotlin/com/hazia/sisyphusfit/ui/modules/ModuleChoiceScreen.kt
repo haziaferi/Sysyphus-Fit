@@ -66,10 +66,9 @@ import com.hazia.sisyphusfit.ui.theme.Tokens
 import kotlin.math.roundToInt
 
 /**
- * First launch (SPEC:R90, SPEC:R21): the five modules, none ticked, each with its icon before its name (owner's pick on the 6T);
- * a tap on a card ticks it, its "info" chip opens what it
- * includes in a small card in place (the circled "i" stays the evidence notes', SPEC:R91). "Step forward" records the
- * choice, none ticked included.
+ * First launch (SPEC:R90, SPEC:R21): the five modules, none ticked, each with its icon before its name; a tap on a
+ * card ticks it, its "info" chip opens what it includes in a small card in place (the circled "i" stays the evidence
+ * notes', SPEC:R91). "Step forward" records the choice, none ticked included.
  */
 @Composable
 fun ModuleChoiceScreen(

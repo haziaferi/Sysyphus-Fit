@@ -60,7 +60,7 @@ class StartViewModelTest {
         val vm = viewModel()
         waitFor {
             val ex = container.exercises.add("Squat", ExerciseKind.DYNAMIC, false, setOf(Module.STRENGTH))
-            val s = container.sessions.start()
+            val s = container.sessions.start().id
             container.sessions.logSet(s, ex, SetValues(reps = 5))
         }
         assertEquals(1, waitFor { vm.state.first { it.resume?.sets?.size == 1 } }.resume!!.sets.size)
@@ -72,7 +72,7 @@ class StartViewModelTest {
         val timed = AppContainer({ DatabaseOpen(db, recovered = false) }, WallClock({ now }, { "UTC" }))
         waitFor {
             val ex = timed.exercises.add("Squat", ExerciseKind.DYNAMIC, false, setOf(Module.STRENGTH))
-            timed.sessions.logSet(timed.sessions.start(), ex, SetValues(reps = 5))
+            timed.sessions.logSet(timed.sessions.start().id, ex, SetValues(reps = 5))
         }
         now += 14 * 3_600_000L
         val vm = StartViewModel(timed.sessions, timed.settings)
@@ -98,7 +98,7 @@ class StartViewModelTest {
 
     @Test fun factoryTakesTheStoresFromTheApp() {
         app.container = container
-        waitFor { container.sessions.start() }
+        waitFor { container.sessions.start().id }
         val extras = MutableCreationExtras().apply { set(APPLICATION_KEY, app) }
         val vm = ViewModelProvider.create(ViewModelStore(), StartViewModel.Factory, extras)[StartViewModel::class]
         waitFor { vm.state.first { it.resume != null } }

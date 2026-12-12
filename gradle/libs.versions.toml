@@ -1,12 +1,13 @@
-# The same versions as Factotum (2026-10-18), so the offline build resolves from the local cache.
+# Versions the local cache holds, so the offline build resolves. Kotlin 2.4.21 is published as supporting AGP up to
+# 9.3.1 and Gradle up to 9.7.0, one patch from the pins below; 2.5.0 covers both but is not in the cache.
 [versions]
 compileSdk = "37"
 minSdk = "30"
 targetSdk = "36"
 agp = "9.3.2"
-kotlin = "2.4.10"
+kotlin = "2.4.21"
 ksp = "2.3.11"
-room = "2.8.4"
+room = "2.8.5"
 kotlinxCoroutines = "1.11.0"
 kotlinxSerialization = "1.11.0"
 kotlinxDatetime = "0.7.1"

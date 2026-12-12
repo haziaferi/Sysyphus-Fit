@@ -4,7 +4,6 @@ import androidx.annotation.DrawableRes
 import com.hazia.sisyphusfit.R
 import com.hazia.sisyphusfit.core.Module
 
-/** A module as the person reads it (owner's wording, 2026-10-29): its name, one line, and what it includes. */
 data class ModuleText(val name: String, val line: String, val includes: String, @DrawableRes val icon: Int)
 
 val ModuleTexts: Map<Module, ModuleText> = mapOf(
@@ -40,5 +39,5 @@ val ModuleTexts: Map<Module, ModuleText> = mapOf(
     ),
 )
 
-/** The modules this build can use; the others are offered and say they arrive later (owner's call 3). */
+/** The modules this build can use; the others are offered and say they arrive later. */
 val BuiltModules: Set<Module> = setOf(Module.STRENGTH)

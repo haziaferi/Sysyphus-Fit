@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -59,10 +60,9 @@ data class Valley(val centre: Float, val floor: Float, val floorY: Float)
 /** The valley's current centre in px, for tests of its motion. */
 val ValleyCentre = SemanticsPropertyKey<Float>("ValleyCentre")
 
-// The fitted tab bar (owner 2026-10-28, research vl_tabfit.py): the floor as wide as the current label, never under 60 dp,
-// 7 dp below it; walls 32 dp across; labels wrap when within 4 dp of their tab, or when a valley would come within 2 dp
-// of an icon or a label. Tabs keep 10 dp above the icon and below the label; the icon sits in a 56 x 32 area, 4 dp above
-// the label; the bar keeps 4 dp at each side. The wall's curve is drawn on a 72-high grid whose floor is at 69.
+// The fitted tab bar, in dp: the floor as wide as the current label, never under FLOOR_MIN, BELOW_LABEL below it;
+// walls SPAN across; labels wrap when within EDGE of their tab, or when a valley would come within CLEAR of an icon or a
+// label. The icon sits in a DOT_W x DOT_H area. The wall's curve is drawn on a 72-high grid whose floor is at 69.
 private const val FLOOR_MIN = 60f
 private const val BELOW_LABEL = 7f
 private const val SPAN = 32f
@@ -135,7 +135,7 @@ fun reducedMotion(): Boolean = !ValueAnimator.areAnimatorsEnabled()
 
 /**
  * The bottom tab bar (SPEC:R82, SPEC:R66, SPEC:R88): fixed at the bottom, its line dipping into a valley under the current tab,
- * the valley's floor underlined. Tapping a tab slides the valley there (`motion.valley`); with reduced motion it jumps.
+ * the valley's floor underlined. Tapping a tab slides the valley there; with reduced motion it jumps.
  * The bar grows with its labels and reaches under the navigation bar ([insets]).
  */
 @Composable
@@ -167,7 +167,7 @@ fun TabBar(
         val tabW = (width - leftInset - rightInset - 2 * BAR_SIDE * d) / tabs.size
         fun centre(i: Int) = leftInset + BAR_SIDE * d + tabW * (i + 0.5f)
 
-        // One line each, then the wrap test of vl_tabfit; wrapped labels take their widest word's width ("This / week").
+        // One line each, then the wrap test; wrapped labels take their widest word's width ("This / week").
         fun layoutFor(wrap: Boolean, i: Int, on: Boolean) = if (!wrap) {
             measurer.measure(tabs[i].label, style(on), softWrap = false, maxLines = 1)
         } else {
@@ -221,6 +221,7 @@ fun TabBar(
             Modifier
                 .fillMaxWidth()
                 .testTag("tabbar")
+                .selectableGroup()
                 .semantics { this[ValleyCentre] = now.centre }
                 .drawBehind { drawValley(now, size.width, size.height, d) }
                 .padding(

@@ -80,7 +80,7 @@ class ReviewFixesTest {
     @Test
     fun backClosesTheSheet() {
         var open by mutableStateOf(true)
-        rule.setContent { SisyphusTheme { BottomSheet(open, onDismiss = { open = false }) { } } }
+        rule.setContent { SisyphusTheme { BottomSheet(open, title = "Test", onDismiss = { open = false }) { } } }
         rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
         rule.waitForIdle()
         assertTrue("closed", !open)
@@ -121,7 +121,7 @@ class ReviewFixesTest {
     @Test
     fun aDragPastAQuarterClosesTheSheet() {
         var open by mutableStateOf(true)
-        rule.setContent { SisyphusTheme { BottomSheet(open, onDismiss = { open = false }) { Box(Modifier.width(300.dp).height(200.dp)) } } }
+        rule.setContent { SisyphusTheme { BottomSheet(open, title = "Test", onDismiss = { open = false }) { Box(Modifier.width(300.dp).height(200.dp)) } } }
         rule.onNodeWithTag("piece:grab", useUnmergedTree = true).performTouchInput {
             swipeDown(startY = centerY, endY = centerY + 150 * density, durationMillis = 300)
         }

@@ -6,8 +6,6 @@ import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.SQLiteDriver
 import androidx.sqlite.driver.AndroidSQLiteConnection
 
-// From Factotum (data/androidMain/KeepFileOnCorruptionDriver.kt), the owner's own code.
-
 /**
  * A driver that opens the framework database with a no-op corruption handler.
  *

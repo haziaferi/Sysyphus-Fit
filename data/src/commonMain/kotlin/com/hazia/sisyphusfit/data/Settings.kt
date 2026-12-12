@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 
-/** The `setting` table: one value per key. Typed accessors live in [Settings], added as screens need them. */
+/** The `setting` table: one value per key. Typed accessors live in [Settings]. */
 @Dao
 abstract class SettingDao {
     @Query("SELECT value FROM setting WHERE `key` = :key")
@@ -37,7 +37,7 @@ class Settings(private val db: Db, private val clock: WallClock) {
         value?.split(',')?.mapNotNull { name -> Module.entries.firstOrNull { it.name == name } }?.toSet()
     }
 
-    /** Records the choice; names a newer build wrote are kept after it, untouched (M4). */
+    /** Records the choice; names a newer build wrote are kept after it, untouched. */
     suspend fun chooseModules(modules: Set<Module>) {
         val chosen = Module.entries.filter { it in modules }.map { it.name }
         db().settingDao().change(Ids.ulid(clock.now()), MODULES) { stored ->

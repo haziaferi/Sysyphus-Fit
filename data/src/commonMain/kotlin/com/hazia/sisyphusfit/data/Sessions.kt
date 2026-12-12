@@ -32,7 +32,7 @@ data class SetValues(
     }
 }
 
-/** The session left open (the app was closed mid-workout) with its sets in order, to resume (GL1, SPEC:R34). */
+/** The session left open (the app was closed mid-workout) with its sets in order, to resume (SPEC:R34). */
 data class OpenSession(val session: SessionEntity, val sets: List<LoggedSetEntity>)
 
 data class SessionWithSets(
@@ -50,8 +50,8 @@ abstract class SessionDao {
     abstract fun sets(sessionId: String): Flow<List<LoggedSetEntity>>
 
     // The same session open() resumes, should a restored backup have brought two.
-    @Query("SELECT id FROM session WHERE state = 'OPEN' ORDER BY started_at DESC, id DESC LIMIT 1")
-    protected abstract suspend fun openId(): String?
+    @Query("SELECT * FROM session WHERE state = 'OPEN' ORDER BY started_at DESC, id DESC LIMIT 1")
+    protected abstract suspend fun openRow(): SessionEntity?
 
     @Query("SELECT state FROM session WHERE id = :sessionId")
     protected abstract suspend fun stateOf(sessionId: String): String?
@@ -65,14 +65,12 @@ abstract class SessionDao {
     @Query("UPDATE session SET ended_at = :endedAt, state = :state WHERE id = :sessionId")
     protected abstract suspend fun close(sessionId: String, endedAt: Long, state: String)
 
-    /**
-     * Closes or drops the sessions idle at [now] (SPEC:R87), then starts [row] unless a session is still open, and returns
-     * the open one: resume (GL1) never chooses between two.
-     */
+    /** SessionStore.start's transaction (SPEC:R87, SPEC:R96). */
     @Transaction
-    open suspend fun start(row: SessionEntity, now: Long, idleMs: Long): String {
+    open suspend fun start(row: SessionEntity, now: Long, idleMs: Long): StartResult {
         closeIfIdle(now, idleMs)
-        return openId() ?: row.id.also { insert(row) }
+        val open = openRow() ?: return StartResult.Started(row.id.also { insert(row) })
+        return if (idle(lastMoment(open.id) ?: open.startedAt, now, idleMs)) StartResult.NeedsEndTime(open.id) else StartResult.Resumed(open.id)
     }
 
     @Query("SELECT kind FROM exercise WHERE id = :exerciseId")
@@ -98,10 +96,7 @@ abstract class SessionDao {
     @Query("SELECT started_at FROM session WHERE id = :sessionId")
     protected abstract suspend fun startedAt(sessionId: String): Long?
 
-    /**
-     * Stops [sessionId] early at its last set or track point, or, with neither, at [askedEnd], which must lie between the
-     * session's start and [now] (SPEC:R96).
-     */
+    /** SessionStore.endAndSave's transaction (SPEC:R96). */
     @Transaction
     open suspend fun stopAtLastSet(sessionId: String, askedEnd: Long?, now: Long) {
         checkOpen(sessionId)
@@ -123,23 +118,15 @@ abstract class SessionDao {
     @Query("DELETE FROM session WHERE id = :sessionId")
     protected abstract suspend fun drop(sessionId: String)
 
-    /** The session's last set or track point, whichever is later; null with neither. */
     private suspend fun lastMoment(sessionId: String): Long? = listOfNotNull(lastSetAt(sessionId), lastPointAt(sessionId)).maxOrNull()
 
-    /**
-     * Every open session idle for more than [idleMs] before [now], counted from its last set or track point or, with
-     * none, from its start (SPEC:R96, R87): closed as stopped early at that last moment; with only a time of its own,
-     * that long after its start, never after [now]; with nothing logged, or with no start and nothing logged, dropped. A
-     * session with only a note, an intensity or labels waits for the resume card to ask when it ended, so they are kept.
-     * True when one was closed or dropped.
-     */
+    /** SessionStore.closeIfIdle's transaction (SPEC:R87, SPEC:R96). */
     @Transaction
     open suspend fun closeIfIdle(now: Long, idleMs: Long): Boolean {
         var changed = false
         for (s in allOpen()) {
             val last = lastMoment(s.id)
-            val since = last ?: s.startedAt
-            if (since != null && now - since <= idleMs) continue
+            if (!idle(last ?: s.startedAt, now, idleMs)) continue
             when {
                 last != null -> close(s.id, last, "STOPPED_EARLY")
                 s.seconds != null && s.startedAt != null -> close(s.id, minOf(s.startedAt + s.seconds * 1000L, now), "STOPPED_EARLY")
@@ -153,6 +140,20 @@ abstract class SessionDao {
 
     private suspend fun checkOpen(sessionId: String) =
         check(stateOf(sessionId) == "OPEN") { "session $sessionId is not open" }
+
+    private fun idle(since: Long?, now: Long, idleMs: Long) = since == null || now - since > idleMs
+}
+
+/** What starting did (SPEC:R87); [id] is the session the screen goes on with, or asks about. */
+sealed interface StartResult {
+    val id: String
+
+    data class Started(override val id: String) : StartResult
+
+    data class Resumed(override val id: String) : StartResult
+
+    /** An idle session kept for its note, intensity or labels: the resume card asks when it ended first (SPEC:R96). */
+    data class NeedsEndTime(override val id: String) : StartResult
 }
 
 /** How long a session may sit with nothing new before Start closes or drops it (SPEC:R96). */
@@ -160,10 +161,12 @@ private const val IDLE_MS = 3 * 60 * 60 * 1000L
 
 class SessionStore(private val db: Db, private val clock: WallClock) {
     /**
-     * Starts a session now, or returns the one already open; it counts on the local day it starts, in the zone it starts in
-     * (FA13). An idle open session is closed or dropped first, so only one still in use is resumed (SPEC:R87).
+     * Starts a session now, or resumes the one already open; it counts on the local day it starts, in the zone it starts in
+     * (FA13). An idle open session is closed or dropped first, so only one still in use is resumed (SPEC:R87). One kept for
+     * its note, intensity or labels is never resumed, since it would take today's sets: it comes back as
+     * [StartResult.NeedsEndTime] (SPEC:R96).
      */
-    suspend fun start(routineId: String? = null, activity: String? = null): String {
+    suspend fun start(routineId: String? = null, activity: String? = null): StartResult {
         val now = clock.now()
         val zone = clock.zone()
         val id = Ids.ulid(now)
@@ -196,19 +199,24 @@ class SessionStore(private val db: Db, private val clock: WallClock) {
         db().sessionDao().finish(sessionId, clock.now(), if (stoppedEarly) "STOPPED_EARLY" else "FINISHED")
 
     /**
-     * "End/Save" on the resume card (SPEC:R96): stopped early (KA2), ending at its last set's time, not at the tap. A session
-     * without sets ends at [askedEnd], the time the screen asks for.
+     * "End/Save" on the resume card (SPEC:R96): stopped early, ending at its last set or track point, not at the tap. A
+     * session with neither ends at [askedEnd], the time the screen asks for, which must lie between its start and now.
      */
     suspend fun endAndSave(sessionId: String, askedEnd: Long? = null) =
         db().sessionDao().stopAtLastSet(sessionId, askedEnd, clock.now())
 
     /**
      * What Start does when it opens (SPEC:R96): every open session idle for over 3 h, whatever its day, is stopped early at
-     * its last set, or dropped when nothing was logged in it, so a later session's sets never join it (SPEC:R87). True when
+     * its last set or track point, or dropped when nothing was logged in it, so a later session's sets never join it
+     * (SPEC:R87). One with only a note, an intensity or labels is kept for the resume card to ask when it ended. True when
      * one was closed or dropped.
      */
     suspend fun closeIfIdle(): Boolean = db().sessionDao().closeIfIdle(clock.now(), IDLE_MS)
 
-    /** The sets of the last closed session that did [exerciseId]: last time, for the comparison (SG2). */
+    /**
+     * The sets of the last FINISHED or STOPPED_EARLY session that did [exerciseId] under its current type, in order: last
+     * time, shown beside a set and when picking an exercise. Sets of another type are never last time (SPEC:R67), so reps
+     * never face seconds after a type change.
+     */
     suspend fun lastSets(exerciseId: String): List<LoggedSetEntity> = db().floorDao().lastSets(exerciseId)
 }

@@ -27,10 +27,10 @@ abstract class SisyphusDatabase : RoomDatabase() {
     abstract fun floorDao(): FloorDao
     abstract fun settingDao(): SettingDao
     abstract fun exerciseDao(): ExerciseDao
+    abstract fun categoryDao(): CategoryDao
     abstract fun sessionDao(): SessionDao
 }
 
-// The Room compiler generates the actual implementations.
 @Suppress("NO_ACTUAL_FOR_EXPECT", "KotlinNoActualForExpect")
 expect object SisyphusDatabaseConstructor : RoomDatabaseConstructor<SisyphusDatabase>
 
@@ -59,15 +59,10 @@ interface FloorDao {
     @Query("SELECT * FROM session WHERE day BETWEEN :from AND :to ORDER BY day, started_at, id")
     suspend fun sessionsBetween(from: String, to: String): List<SessionEntity>
 
-    /** A session left OPEN (the app was closed mid-workout), to resume. */
     @Query("SELECT * FROM session WHERE state = 'OPEN' ORDER BY started_at DESC, id DESC LIMIT 1")
     suspend fun openSession(): SessionEntity?
 
-    /**
-     * The sets of the last FINISHED or STOPPED_EARLY session that did [exerciseId] under its current type, in order:
-     * what stage 1's LL2 and GM2 show beside a set and when picking an exercise. Sets of another type are never last time
-     * (SPEC:R67), so reps never face seconds after a type change.
-     */
+    /** SessionStore.lastSets's query (SPEC:R67). */
     @Query(
         """
         SELECT s.* FROM logged_set s

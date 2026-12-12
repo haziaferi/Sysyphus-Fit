@@ -71,7 +71,7 @@ object WornShape : Shape {
         Outline.Generic(cornersPath(size, cssCorners(size, Tokens.Radius.worn, density.density)))
 }
 
-// The worn side's light, as drawn in the decided mockups (polish round "ad-wear"): an ellipse 45% x 75% of the box,
+// The worn side's light, as drawn in the decided mockups: an ellipse 45% x 75% of the box,
 // centred at 80% across and halfway down, fading from surface.worn-light to nothing.
 private const val GLOW_CX = 0.80f
 private const val GLOW_CY = 0.50f

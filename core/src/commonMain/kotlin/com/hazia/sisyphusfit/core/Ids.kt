@@ -35,7 +35,6 @@ object Ids {
         return out.concatToString()
     }
 
-    /** The creation time a ULID carries. */
     fun timeOf(ulid: String): Long {
         require(ulid.length == 26) { "not a ULID: $ulid" }
         var t = 0L

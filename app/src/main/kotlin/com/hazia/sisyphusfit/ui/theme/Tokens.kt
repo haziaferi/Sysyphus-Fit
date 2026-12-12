@@ -54,7 +54,7 @@ object Tokens {
         val lineCarvedDark = Color(0xFF6B6B6B)
         /** a carved line's lit edge; the 0.7 dp light under object icons */
         val lineCarvedLight = Color(0xFFFFFFFF)
-        /** History's carved date divider (owner 2026-10-28: the edge grey, not a grey of its own) */
+        /** History's carved date divider: the edge grey, not a grey of its own */
         val lineSpindle = Color(0xFF6B6B6B)
         /** the 2 dp ground under a pill */
         val shadowGround = Color(0xFFBDBDBD)

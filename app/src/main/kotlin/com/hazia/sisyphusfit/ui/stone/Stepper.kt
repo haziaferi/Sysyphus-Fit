@@ -32,7 +32,7 @@ import com.hazia.sisyphusfit.ui.theme.StoneText
 import com.hazia.sisyphusfit.ui.theme.Theme
 import com.hazia.sisyphusfit.ui.theme.Tokens
 
-// From the decided mockups (".bigrow", ".big .val"): the row's side padding, the gap beside the value, the value's
+// From the decided mockups: the row's side padding, the gap beside the value, the value's
 // own padding and its minimum tap size.
 private val ROW_PAD = 8.dp
 private val GAP = 8.dp
@@ -53,8 +53,7 @@ fun stepperFit(full: TextUnit, min: TextUnit, room: Dp, valueWidth: (TextUnit) -
 }
 
 /**
- * A set value with its − / + pebbles (SPEC:R68, SPEC:R65): borderless light pebbles on the 1 dp step shadow, their edge on
- * the page (SPEC:R126), the number you tap to type underlined 1.5 dp in `line.edge`, its unit beside it. [onMinus] and
+ * A set value with its − / + pebbles (SPEC:R68, SPEC:R65, SPEC:R126); the number is tapped to type it. [onMinus] and
  * [onPlus] move the value by its step (2.5 kg, 1 rep or partial, 5 s), which the screen owns. [small] is the partials row
  * (smaller pebbles, and the value in the heading role); [pebble] is `radius.pebble-b` for weight and partials,
  * `radius.pebble-a` for reps. [name] names the pebbles for TalkBack ("Decrease kg").

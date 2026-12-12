@@ -3,7 +3,6 @@ package com.hazia.sisyphusfit.core
 /** What a routine item asks for. Null = not part of this exercise's target. */
 data class Target(val sets: Int, val reps: Int?, val weightGrams: Long?)
 
-/** One done set of the session being judged. */
 data class DoneSet(val reps: Int?, val weightGrams: Long?)
 
 /** A progression rule (harvest row LL5): after a session where every set hit its target, add this. */

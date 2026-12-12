@@ -21,19 +21,26 @@ import com.hazia.sisyphusfit.ui.theme.Theme
 import com.hazia.sisyphusfit.ui.theme.Tokens
 import com.hazia.sisyphusfit.ui.theme.sisifo
 
-// The pill's height in the decided mockups (".pill": 36px); it grows with its label (SPEC:R56).
+// The pill's height in the decided mockups; it grows with its label (SPEC:R56).
 private val PILL_HEIGHT = 36.dp
 
 /**
- * A secondary button (SPEC:R65, SPEC:R112): round ends (`radius.full`), in `surface.sunk`, standing on the 2 dp ground
- * shadow. [quiet] drops the fill and keeps the label (the header's Finish). The touch area is at least `size.hit`.
+ * A secondary button (SPEC:R65, SPEC:R112). [quiet] drops the fill and keeps the label (the header's Finish).
  */
 @Composable
-fun Pill(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, @DrawableRes icon: Int? = null, quiet: Boolean = false) {
+fun Pill(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    @DrawableRes icon: Int? = null,
+    quiet: Boolean = false,
+    description: String? = null,
+) {
     val shape = RoundedCornerShape(Tokens.Radius.full)
     val style = Theme.type.body.copy(fontWeight = FontWeight(500), fontFamily = sisifo(500, Theme.type.roles.body.carve))
     val source = remember { MutableInteractionSource() }
-    Box(modifier.press(onClick, source = source), contentAlignment = Alignment.Center) {
+    // [description] replaces what TalkBack reads where the label alone is ambiguous ("Bring back Dip").
+    Box(modifier.press(onClick, description = description, source = source), contentAlignment = Alignment.Center) {
         Row(
             Modifier
                 .testTag(if (quiet) "piece:pill-quiet" else "piece:pill")

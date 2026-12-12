@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -25,7 +27,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.hazia.sisyphusfit.R
+import com.hazia.sisyphusfit.ui.exercises.ExerciseEditorRoute
+import com.hazia.sisyphusfit.ui.exercises.ExerciseEditorViewModel
+import com.hazia.sisyphusfit.ui.exercises.ExerciseListRoute
+import com.hazia.sisyphusfit.ui.exercises.ExerciseListViewModel
 import com.hazia.sisyphusfit.ui.modules.ModuleChoiceScreen
 import com.hazia.sisyphusfit.ui.stone.TabBar
 import com.hazia.sisyphusfit.ui.stone.TabItem
@@ -43,6 +50,9 @@ import kotlinx.serialization.Serializable
 @Serializable data object WeekRoot
 @Serializable data object HistoryRoot
 @Serializable data object MoreRoot
+
+/** The exercise editor under More (SPEC:R99): an exercise's id, or null for a new one. Not a root, so no tab bar (SPEC:R82). */
+@Serializable data class ExerciseEdit(val id: String? = null)
 
 /** The bottom tabs (SPEC:R82, in English first as SPEC:R58 says). */
 val AppTabs = listOf(
@@ -110,7 +120,26 @@ private fun Tabs(nav: NavHostController) {
             navigation<StartTab>(startDestination = StartRoot) { composable<StartRoot> { StartRootScreen() } }
             navigation<WeekTab>(startDestination = WeekRoot) { composable<WeekRoot> { TabRootTitle(1) } }
             navigation<HistoryTab>(startDestination = HistoryRoot) { composable<HistoryRoot> { TabRootTitle(2) } }
-            navigation<MoreTab>(startDestination = MoreRoot) { composable<MoreRoot> { TabRootTitle(3) } }
+            navigation<MoreTab>(startDestination = MoreRoot) {
+                composable<MoreRoot> {
+                    ExerciseListRoute(
+                        viewModel(factory = ExerciseListViewModel.Factory),
+                        onNew = { nav.navigate(ExerciseEdit()) },
+                        onOpen = { id -> nav.navigate(ExerciseEdit(id)) },
+                        modifier = Modifier.testTag("root:3"),
+                    )
+                }
+                composable<ExerciseEdit> { entry ->
+                    val id = entry.toRoute<ExerciseEdit>().id
+                    // The list's own ViewModel, so an archive lands where its Undo shows.
+                    val list = remember(entry) { nav.getBackStackEntry<MoreRoot>() }
+                    ExerciseEditorRoute(
+                        viewModel(factory = ExerciseEditorViewModel.factory(id)),
+                        viewModel(list, factory = ExerciseListViewModel.Factory),
+                        onLeave = { nav.popBackStack<MoreRoot>(inclusive = false) },
+                    )
+                }
+            }
         }
         if (onRoot) {
             TabBar(AppTabs, selected, onSelect = { i ->

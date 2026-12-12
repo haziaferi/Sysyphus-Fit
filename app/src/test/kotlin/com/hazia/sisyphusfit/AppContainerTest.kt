@@ -73,6 +73,13 @@ class AppContainerTest {
         assertEquals(1, opens)
     }
 
+    // SPEC:R122: the open is what sets a damaged file aside, so a stamp read before it would miss this launch's file.
+    @Test fun theSetAsideStampIsReadAfterTheOpen() = runBlocking {
+        var onDisk: Long? = null
+        val c = AppContainer({ onDisk = 42L; DatabaseOpen(db, recovered = true) }, setAsideStampOnDisk = { onDisk })
+        assertEquals(42L, c.setAsideStamp())
+    }
+
     @Test fun appStartsWithTheRealFileUntouched() {
         val app = ApplicationProvider.getApplicationContext<SisyphusApp>()
         app.container // built with the app

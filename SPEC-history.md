@@ -327,3 +327,25 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-11-26 · R112 · kind · Q → D: round-ended action pills, 8 dp choices · owner
 - 2026-11-26 · R65 · changed · secondary buttons are round-ended pills (R112) · owner
 - 2026-11-26 · R100 · changed · rows laid out at their "Added" height (R111) · builder
+- 2026-12-08 · R87 · changed · start returns Started, Resumed or NeedsEndTime; a session kept for its note is never resumed · owner
+- 2026-12-08 · R101 · changed · one question per change, naming the new state; the line says the comparison skips logged sets; TalkBack names what "Change" does · owner
+- 2026-12-11 · R99 · changed · wording; "New exercise" pill above the groups; an exercise listed under each of its modules · owner
+- 2026-12-11 · R102 · changed · title row; no name: "Give it a name." and the form stays · owner
+- 2026-12-11 · R103 · changed · every field's wording on screen · owner
+- 2026-12-11 · R104 · changed · the four types' names and lines · owner
+- 2026-12-11 · R106 · changed · search hint "Search or create" · owner
+- 2026-12-11 · R129 · changed · archive's Undo reads "Archived Plank" with "Undo" · owner
+- 2026-12-11 · R51 · changed · evidence: More's empty exercise list · builder
+- 2026-12-11 · R99 · changed · evidence: ExerciseGroupsTest, ExerciseFlowTest, ExerciseListViewModelTest · builder
+- 2026-12-11 · R101 · changed · evidence: ExerciseEditorViewModelTest's type and per-side questions · builder
+- 2026-12-11 · R102 · changed · evidence: ExerciseEditorViewModelTest and ExerciseFlowTest on real stores · builder
+- 2026-12-11 · R103 · changed · evidence: Plank made through the editor; ExerciseStore.create · builder
+- 2026-12-11 · R104 · changed · evidence: the type sheet opens first · builder
+- 2026-12-11 · R105 · changed · evidence: PiecesTest's chip width and position · builder
+- 2026-12-11 · R106 · changed · evidence: categories made and picked through the editor · builder
+- 2026-12-11 · R107 · changed · evidence: built as value rows, gated · builder
+- 2026-12-11 · R108 · changed · evidence: RestSheet; rests picked in the editor test · builder
+- 2026-12-11 · R109 · changed · evidence: PiecesTest's growing box · builder
+- 2026-12-11 · R129 · changed · evidence: archive and Undo built; End/Save and delete not · builder
+- 2026-12-11 · R106 · changed · evidence: a category made just before Done or Save is kept · builder
+- 2026-12-11 · R129 · changed · evidence: Undo kept when the phone turns · builder

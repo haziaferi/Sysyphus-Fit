@@ -362,3 +362,5 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-12-12 · R36 · changed · backup version 4 · builder
 - 2026-12-12 · R129 · changed · rows for a routine's archive and an exercise's removal · builder
 - 2026-12-12 · R98 · changed · evidence: the routines round ran · builder
+- 2026-12-12 · R62 · changed · size.hit-min 42 / 42, R50's floor as a token (day toggles) · builder
+- 2026-12-12 · R64 · changed · 29 icons: a drag handle for the routine editor (R132) · builder

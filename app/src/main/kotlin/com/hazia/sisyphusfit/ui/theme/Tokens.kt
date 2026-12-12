@@ -89,10 +89,10 @@ object Tokens {
         }
     }
 
-    class Size(val row: Dp, val card: Dp, val button: Dp, val hit: Dp, val stepper: Dp, val stepperSmall: Dp, val float: Dp, val floatRound: Dp, val restControl: Dp, val tabBar: Dp) {
+    class Size(val row: Dp, val card: Dp, val button: Dp, val hit: Dp, val hitMin: Dp, val stepper: Dp, val stepperSmall: Dp, val float: Dp, val floatRound: Dp, val restControl: Dp, val tabBar: Dp) {
         companion object {
-            val Balanced = Size(56.dp, 72.dp, 56.dp, 48.dp, 56.dp, 48.dp, 64.dp, 72.dp, 72.dp, 72.dp)
-            val Compact = Size(48.dp, 56.dp, 48.dp, 44.dp, 48.dp, 44.dp, 56.dp, 64.dp, 72.dp, 72.dp)
+            val Balanced = Size(56.dp, 72.dp, 56.dp, 48.dp, 42.dp, 56.dp, 48.dp, 64.dp, 72.dp, 72.dp, 72.dp)
+            val Compact = Size(48.dp, 56.dp, 48.dp, 44.dp, 42.dp, 48.dp, 44.dp, 56.dp, 64.dp, 72.dp, 72.dp)
         }
     }
 

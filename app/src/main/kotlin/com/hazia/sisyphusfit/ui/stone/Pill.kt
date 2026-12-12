@@ -36,23 +36,32 @@ fun Pill(
     quiet: Boolean = false,
     description: String? = null,
 ) {
-    val shape = RoundedCornerShape(Tokens.Radius.full)
-    val style = Theme.type.body.copy(fontWeight = FontWeight(500), fontFamily = sisifo(500, Theme.type.roles.body.carve))
     val source = remember { MutableInteractionSource() }
     // [description] replaces what TalkBack reads where the label alone is ambiguous ("Bring back Dip").
     Box(modifier.press(onClick, description = description, source = source), contentAlignment = Alignment.Center) {
-        Row(
-            Modifier
-                .testTag(if (quiet) "piece:pill-quiet" else "piece:pill")
-                .heightIn(min = PILL_HEIGHT)
-                .then(if (quiet) Modifier else Modifier.elevation(Tokens.Elevation.ground, shape).background(Tokens.Colors.surfaceSunk, shape))
-                .stoneIndication(source, shape)
-                .padding(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (icon != null) StoneIcon(icon)
-            StoneText(label, style = style)
-        }
+        PillFace(label, icon = icon, quiet = quiet, source = source)
+    }
+}
+
+/**
+ * How a pill is drawn, without a touch target of its own: [Pill] puts it in one, and a card that is pressed whole shows
+ * it as its label (SPEC:R130), so no target sits inside another (SPEC:R52 G3). With [source] it draws that control's press.
+ */
+@Composable
+internal fun PillFace(label: String, @DrawableRes icon: Int? = null, quiet: Boolean = false, source: MutableInteractionSource? = null) {
+    val shape = RoundedCornerShape(Tokens.Radius.full)
+    val style = Theme.type.body.copy(fontWeight = FontWeight(500), fontFamily = sisifo(500, Theme.type.roles.body.carve))
+    Row(
+        Modifier
+            .testTag(if (quiet) "piece:pill-quiet" else "piece:pill")
+            .heightIn(min = PILL_HEIGHT)
+            .then(if (quiet) Modifier else Modifier.elevation(Tokens.Elevation.ground, shape).background(Tokens.Colors.surfaceSunk, shape))
+            .then(if (source != null) Modifier.stoneIndication(source, shape) else Modifier)
+            .padding(horizontal = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) StoneIcon(icon)
+        StoneText(label, style = style)
     }
 }

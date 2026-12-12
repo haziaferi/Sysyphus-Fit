@@ -18,7 +18,7 @@ import com.hazia.sisyphusfit.ui.theme.Tokens
 private val LIT_DROP = 0.7.dp
 
 /**
- * One of the app's 28 icons (SPEC:R64), cut into the surface (SPEC:R65). Decorative unless [contentDescription] is
+ * One of the app's 29 icons (SPEC:R64), cut into the surface (SPEC:R65). Decorative unless [contentDescription] is
  * given by the caller's semantics.
  */
 @Composable

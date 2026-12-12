@@ -1,6 +1,15 @@
 package com.hazia.sisyphusfit.ui.stone
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.performTouchInput
+import com.hazia.sisyphusfit.ui.theme.StoneText
+import com.hazia.sisyphusfit.ui.theme.Theme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -269,6 +278,130 @@ class PiecesTest {
             val h = with(rule.density) { n.touchBoundsInRoot.height.toDp() }
             assertTrue("row $h", h >= 42.dp)
         }
+    }
+
+    private fun discs(): List<DpRect> = (0..6).map { rule.onNodeWithTag("day:$it", useUnmergedTree = true).getUnclippedBoundsInRoot() }
+
+    // SPEC:R132: at 360 dp (328 between the gutters) and font size 2.0 the seven toggles sit on one line.
+    @Test
+    @Config(sdk = [36], qualifiers = "w360dp-h2400dp-xhdpi")
+    fun dayTogglesFitOneLineAt360And200() {
+        RuntimeEnvironment.setFontScale(2f)
+        rule.setContent { SisyphusTheme { DayToggles(0b0001001, {}, Modifier.width(328.dp)) } }
+        val d = discs()
+        d.forEach { assertEquals("same line", d[0].top.value, it.top.value, 0.5f) }
+        assertTrue("inside the width: ${d[6].right}", d[6].right <= 328.dp + 0.5.dp)
+        d.zipWithNext().forEach { (a, b) -> assertTrue("5 dp apart (G3): ${b.left - a.right}", b.left - a.right >= 5.dp - 0.5.dp) }
+    }
+
+    // SPEC:R50: a toggle shrinks to fit, never under the 42 dp floor (size.hit-min), even where seven do not fit.
+    @Test
+    fun aDiscNeverGoesUnderTheMinimum() {
+        rule.setContent { SisyphusTheme { DayToggles(0, {}, Modifier.width(280.dp)) } }
+        discs().forEach { assertTrue("disc ${it.w()} x ${it.h()}", it.w() >= 42.dp - 0.5.dp && it.h() >= 42.dp - 0.5.dp) }
+    }
+
+    // SPEC:R126: picked by outline and weight, so picking changes no size and moves no disc.
+    @Test
+    @Config(sdk = [36], qualifiers = "w360dp-h2400dp-xhdpi")
+    fun pickingADayMovesNoDisc() {
+        RuntimeEnvironment.setFontScale(2f)
+        var days by mutableStateOf(0)
+        rule.setContent { SisyphusTheme { DayToggles(days, { days = it }, Modifier.width(328.dp)) } }
+        val start = discs()
+        (0..6).forEach { i ->
+            rule.onNodeWithTag("day:$i", useUnmergedTree = true).performClick()
+            rule.waitForIdle()
+            assertEquals("after picking day $i", start, discs())
+        }
+        assertEquals(0b1111111, days)
+    }
+
+    // SPEC:R132: TalkBack reads each toggle by its day's full name and whether it is on.
+    @Test
+    fun aDayIsReadWithItsState() {
+        rule.setContent { SisyphusTheme { DayToggles(0b0000001, {}) } }
+        val monday = rule.onNodeWithTag("day:0").fetchSemanticsNode().config
+        val tuesday = rule.onNodeWithTag("day:1").fetchSemanticsNode().config
+        assertEquals(listOf("Monday"), monday.getOrNull(SemanticsProperties.ContentDescription))
+        assertEquals("on", monday.getOrNull(SemanticsProperties.StateDescription))
+        assertEquals("off", tuesday.getOrNull(SemanticsProperties.StateDescription))
+        // The letter "M" is not read beside "Monday".
+        assertEquals(null, monday.getOrNull(SemanticsProperties.Text))
+    }
+
+    private val names = mutableStateListOf("Squat", "Plank", "Lunge")
+
+    private fun reorderList() {
+        rule.setContent {
+            SisyphusTheme {
+                ReorderList(names, key = { it }, onMove = { from, to -> names.add(to, names.removeAt(from)) }) { name, handle ->
+                    Row(Modifier.height(56.dp)) {
+                        Box(handle.testTag("handle:$name"))
+                        StoneText(name, Modifier.testTag("name:$name"), style = Theme.type.body)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun drag(tag: String, rows: Float) {
+        val step = with(rule.density) { 56.dp.toPx() } * rows / 8
+        rule.onNodeWithTag(tag, useUnmergedTree = true).performTouchInput {
+            down(center)
+            repeat(8) { moveBy(Offset(0f, step)) }
+            up()
+        }
+        rule.waitForIdle()
+    }
+
+    // SPEC:R132: a row dragged by its handle moves; the others make room.
+    @Test
+    fun dragFromTheHandleMovesTheRow() {
+        reorderList()
+        drag("handle:Squat", 1.2f)
+        assertEquals(listOf("Plank", "Squat", "Lunge"), names.toList())
+        drag("handle:Lunge", -2.2f)
+        assertEquals(listOf("Lunge", "Plank", "Squat"), names.toList())
+    }
+
+    // SPEC:R132: a drag starts only on the handle, so a scroll that starts on a name never moves a row.
+    @Test
+    fun dragFromTheNameDoesNotMoveIt() {
+        reorderList()
+        drag("name:Squat", 1.2f)
+        assertEquals(listOf("Squat", "Plank", "Lunge"), names.toList())
+    }
+
+    // SPEC:R132: TalkBack moves a row with "Move up" and "Move down"; the first has no "Move up", the last no "Move down".
+    @Test
+    fun accessibilityMoveActionsReorder() {
+        reorderList()
+        fun actions(name: String) =
+            rule.onNodeWithTag("handle:$name", useUnmergedTree = true).fetchSemanticsNode().config.getOrNull(SemanticsActions.CustomActions).orEmpty()
+        assertEquals(listOf("Move down"), actions("Squat").map { it.label })
+        assertEquals(listOf("Move up"), actions("Lunge").map { it.label })
+        actions("Plank").first { it.label == "Move up" }.action()
+        rule.waitForIdle()
+        assertEquals(listOf("Plank", "Squat", "Lunge"), names.toList())
+        actions("Squat").first { it.label == "Move down" }.action()
+        rule.waitForIdle()
+        assertEquals(listOf("Plank", "Lunge", "Squat"), names.toList())
+    }
+
+    // SPEC:R130: the whole card starts the routine, one target on R50's step 2 or higher, with "Start" as its label.
+    @Test
+    fun theWholeCardStarts() {
+        var started = 0
+        rule.setContent { SisyphusTheme { RoutineCard("Legs", "3 exercises", onStart = { started++ }) } }
+        val targets = rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick)).fetchSemanticsNodes()
+        assertEquals("one target, nothing inside it", 1, targets.size)
+        assertEquals("Start", targets[0].config.getOrNull(SemanticsActions.OnClick)?.label)
+        val h = with(rule.density) { targets[0].touchBoundsInRoot.height.toDp() }
+        assertTrue("step 2 or higher: $h", h >= 56.dp - 0.5.dp)
+        rule.onNodeWithText("Legs", useUnmergedTree = true).performClick()
+        rule.onNodeWithText("Start", useUnmergedTree = true).performClick()
+        assertEquals(2, started)
     }
 
     @Test

@@ -1229,6 +1229,7 @@ Space and size, dp, balanced / compact:
 | size.card | 72 / 56 | minimum height of a module card |
 | size.button | 56 / 48 | minimum height of the main bar and buttons |
 | size.hit | 48 / 44 | minimum touch target (G4 asks 42) |
+| size.hit-min | 42 / 42 | R50's floor: a touch area never smaller (G4); the day toggles shrink to it, no further |
 | size.stepper | 56 / 48 | the − / + pebbles beside a set value |
 | size.stepper-small | 48 / 44 | the smaller − / + pebbles (partials) |
 | size.float | 64 / 56 | height of the floating running control as a pill (R69) |
@@ -1272,7 +1273,7 @@ Shape, line, elevation and motion (the same at both densities):
 
 **Acceptance:** `python tools/tokens.py check` passes.
 
-**Since:** 2026-11-26 · owner · migrated
+**Since:** 2026-12-12 · builder · migrated
 
 ### D-R126 · Colour and spacing targets
 
@@ -1323,7 +1324,7 @@ Shape, line, elevation and motion (the same at both densities):
 
 ### D-R64 · Icons
 
-**Rule:** Icons are the app's own set of 28, drawn on a 24 grid with a 2 dp stroke and no fill. Object icons are faceted, while the path icons (navigation, chevrons, play, stop, timer, tabs) and − and + keep round caps. Holds and partial reps are shown as text, not markers.
+**Rule:** Icons are the app's own set of 29, drawn on a 24 grid with a 2 dp stroke and no fill. Object icons are faceted, while the path icons (navigation, chevrons, play, stop, timer, tabs, the drag handle) and − and + keep round caps. Holds and partial reps are shown as text, not markers.
 
 **Why:** Object icons are things, so they take the stone's facets (R65); path icons and − and + are signs, not things, so they keep the round caps that `visual-craft` asks of one icon set.
 
@@ -1340,12 +1341,13 @@ Shape, line, elevation and motion (the same at both densities):
 | Restore | the floppy inside an arrow turning back |
 | Session clock | a wristwatch, so it cannot be taken for the circled "i" at 24 px |
 | Start tab | a play sign in a rounded square, for the same reason |
+| Drag handle | two level lines, as the routines round drew it (R132) |
 
-**Evidence:** Chosen by the owner after scoring variants on legibility at 1x and distinctness (`research/screens-2026-10-20/polish/icons/review-2026-10-21`). Not checked: legibility at 16 dp and 48 dp, which `visual-craft` asks for.
+**Evidence:** Chosen by the owner after scoring variants on legibility at 1x and distinctness (`research/screens-2026-10-20/polish/icons/review-2026-10-21`). The drag handle was added for the routine editor's rows (R132), drawn as in the routines round's editor (`research/refs-routines-2026-12-12/score/skills/critique/combo-editor-legs-384-1.png`), 2026-12-12. Not checked: legibility at 16 dp and 48 dp, which `visual-craft` asks for; the owner's sign-off on the drag handle (R38).
 
 **Acceptance:** `IconsTest` and `StoneIconTest` pass, and every icon stays distinct at 16 dp and 48 dp.
 
-**Since:** 2026-11-26 · owner · migrated
+**Since:** 2026-12-12 · builder · migrated
 
 ### D-R65 · Stone language
 

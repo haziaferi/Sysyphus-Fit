@@ -349,3 +349,16 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-12-11 · R129 · changed · evidence: archive and Undo built; End/Save and delete not · builder
 - 2026-12-11 · R106 · changed · evidence: a category made just before Done or Save is kept · builder
 - 2026-12-11 · R129 · changed · evidence: Undo kept when the phone turns · builder
+- 2026-12-12 · R130 · added · routines under More, today's on Start (pattern 2.4) · owner
+- 2026-12-12 · R131 · added · routine made from a session, filled with its logged numbers · owner
+- 2026-12-12 · R132 · added · routine editor: optional name, handles, days none on · owner
+- 2026-12-12 · R133 · added · a routine exercise's values in a sheet (pattern 6.2) · builder
+- 2026-12-12 · R134 · added · a run never changes its routine · owner
+- 2026-12-12 · R135 · added · schema 4: routine.archived · builder
+- 2026-12-12 · R43 · changed · copying the person's own logged numbers is not picking them · owner
+- 2026-12-12 · R94 · changed · Start adds today's routines after the modules · owner
+- 2026-12-12 · R96 · changed · the resume card hides the routine cards too · owner
+- 2026-12-12 · R28 · changed · schema 4; "" and 0 for unnamed and unset · builder
+- 2026-12-12 · R36 · changed · backup version 4 · builder
+- 2026-12-12 · R129 · changed · rows for a routine's archive and an exercise's removal · builder
+- 2026-12-12 · R98 · changed · evidence: the routines round ran · builder

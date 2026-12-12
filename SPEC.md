@@ -1269,11 +1269,11 @@ Shape, line, elevation and motion (the same at both densities):
 | motion.reduced | nothing turns or slides; the figure holds still; the ring and the time move once a second; the valley jumps (R74, R66) |  |
 <!-- tokens:end -->
 
-**Evidence:** `tools/tokens.py check` (CI runs it) checks every reference resolves, every raw value is used by a role, the density pairs, this spec's tables and `Tokens.kt`. Taken from the decided screens as drawn: rebuilt from the file, all 40 (20 per density) matched them pixel for pixel. The owner then merged #6a6a6a into #6b6b6b, drew History's date spindle in the edge grey and dropped the note's facts hairline (2026-10-28). The palette round of 2026-11-26 moved the values to R126's targets, which the same check computes.
+**Evidence:** `tools/tokens.py check` (CI runs it) checks every reference resolves, every raw value is used by a role, the density pairs, this spec's tables and `Tokens.kt`. Taken from the decided screens as drawn: rebuilt from the file, all 40 (20 per density) matched them pixel for pixel. The owner then merged #6a6a6a into #6b6b6b, drew History's date spindle in the edge grey and dropped the note's facts hairline (2026-10-28). The palette round of 2026-11-26 moved the values to R126's targets, which the same check computes. `size.hit-min` (2026-12-12) was signed off by the owner with the routine screens on the 6T the same day.
 
 **Acceptance:** `python tools/tokens.py check` passes.
 
-**Since:** 2026-12-12 · builder · migrated
+**Since:** 2026-12-12 · owner · migrated
 
 ### D-R126 · Colour and spacing targets
 
@@ -1343,11 +1343,11 @@ Shape, line, elevation and motion (the same at both densities):
 | Start tab | a play sign in a rounded square, for the same reason |
 | Drag handle | two level lines, as the routines round drew it (R132) |
 
-**Evidence:** Chosen by the owner after scoring variants on legibility at 1x and distinctness (`research/screens-2026-10-20/polish/icons/review-2026-10-21`). The drag handle was added for the routine editor's rows (R132), drawn as in the routines round's editor (`research/refs-routines-2026-12-12/score/skills/critique/combo-editor-legs-384-1.png`), 2026-12-12. Not checked: legibility at 16 dp and 48 dp, which `visual-craft` asks for; the owner's sign-off on the drag handle (R38).
+**Evidence:** Chosen by the owner after scoring variants on legibility at 1x and distinctness (`research/screens-2026-10-20/polish/icons/review-2026-10-21`). The drag handle was added for the routine editor's rows (R132), drawn as in the routines round's editor (`research/refs-routines-2026-12-12/score/skills/critique/combo-editor-legs-384-1.png`), 2026-12-12; the owner signed it off on the 6T the same day (R38). Not checked: legibility at 16 dp and 48 dp, which `visual-craft` asks for.
 
 **Acceptance:** `IconsTest` and `StoneIconTest` pass, and every icon stays distinct at 16 dp and 48 dp.
 
-**Since:** 2026-12-12 · builder · migrated
+**Since:** 2026-12-12 · owner · migrated
 
 ### D-R65 · Stone language
 
@@ -2271,7 +2271,7 @@ Shape, line, elevation and motion (the same at both densities):
 | a routine's title | its name; with none, its first two exercises: "Squat", "Squat and Plank", "Squat, Plank and 1 more" |
 | a name already used by a routine, case ignored | refused: "You already have a routine called Legs."; unnamed routines may repeat |
 | days | "Days", seven round toggles M T W T F S S, none on to start (unscheduled), picked by outline and weight (R126); under them "On these days it shows on Start."; at 360 dp and font size 2.0 the toggles shrink to fit one line, never under R50's minimum |
-| exercises | one row each: a drag handle at its left edge, always shown; its name; its numbers as a second line ("3 × 10 · 60 s rest", or nothing); an "×" at its right end |
+| exercises | one row each: a drag handle at its left edge, always shown; its name; its numbers as a second line ("3 × 10 · 60 s rest", or nothing); a chevron after them, as the routines' rows have; an "×" at its right end |
 | a row tapped | opens its values sheet (R133) |
 | a row dragged by its handle | moves; the others make room |
 | "×" | takes the exercise out at once, then "Squat removed" with "Undo" (R129) |
@@ -2281,7 +2281,7 @@ Shape, line, elevation and motion (the same at both densities):
 | archive | a quiet pill at the foot of Edit (R129); archived routines leave the list for "Archived" (R130) and their sessions stay |
 | Back with unsaved changes | "Discard your changes?" with Discard and Keep editing, as for exercises (R102) |
 
-**Evidence:** Pattern 3.5, no name needed, scored 3.34 against 3.22 for a name filled from its source (3.4); with routines made from sessions (R131) that name was always a session's, "Saturday morning" (`score/skills/verdicts.md`). The skills found the unnamed title wrapping to 3 lines at 360 dp and font size 2.0 and to 5 on Start, hence the cap at two names. Pattern 5.1, handles always shown, scored 3.16 against 3.22 for a Reorder mode (5.2); the skills picked 5.1: handle and "×" sit 268-292 dp apart, and the mode shifts every name 40 dp and costs 6 taps against 4. Pattern 7.2, none on, scored 3.61; all seven on came last at 2.80 (`research/refs-routines-2026-12-12/score/results.md`). The owner chose the optional name (2026-12-12). Not checked: whether a scroll that starts on a handle drags the row instead, on the 6T.
+**Evidence:** Pattern 3.5, no name needed, scored 3.34 against 3.22 for a name filled from its source (3.4); with routines made from sessions (R131) that name was always a session's, "Saturday morning" (`score/skills/verdicts.md`). The skills found the unnamed title wrapping to 3 lines at 360 dp and font size 2.0 and to 5 on Start, hence the cap at two names. Pattern 5.1, handles always shown, scored 3.16 against 3.22 for a Reorder mode (5.2); the skills picked 5.1: handle and "×" sit 268-292 dp apart, and the mode shifts every name 40 dp and costs 6 taps against 4. Pattern 7.2, none on, scored 3.61; all seven on came last at 2.80 (`research/refs-routines-2026-12-12/score/results.md`). The owner chose the optional name (2026-12-12). The design review of the built screens found the rows gave no sign they open their values, hence the chevron; the owner signed off the screens on the 6T, chevron included, for v1 (2026-12-12, `build-logs/routines-t7-critique/critique.md`). Not checked: whether a scroll that starts on a handle drags the row instead.
 
 **Acceptance:** Saving a routine of Squat, Plank and Lunge with no name lists it as "Squat, Plank and 1 more"; saving "legs" beside "Legs" shows the refusal; a new routine's days are all off; at 360 dp and font size 2.0 the seven toggles sit on one line; "×" on Squat then "Undo" within 10 s puts it back with its numbers.
 
@@ -2299,20 +2299,20 @@ Shape, line, elevation and motion (the same at both densities):
 |---|---|---|
 | title | the exercise's name, in the row-title style | |
 | sets | "Sets", a stepper; unset reads "—" | `target_sets`, 0 when unset |
-| Dynamic | "Reps" and "Weight" | `target_reps`, `target_weight_g` |
-| Isometric hold, Timed | "Seconds" | `target_seconds` |
-| Distance | "Distance" | `target_distance_m` |
+| Dynamic | "Reps" and "Weight (kg)", typed | `target_reps`, `target_weight_g` |
+| Isometric hold, Timed | "Seconds", typed | `target_seconds` |
+| Distance | "Distance (m)", typed | `target_distance_m` |
 | rest | a value row "Rest · Exercise's own (60 s) ›" opening a list: Exercise's own · None · 30 s · 60 s · 90 s · 2 min · 3 min (R108) | `rest_seconds`: null for Exercise's own, 0 for None |
 | "Done" | closes; a tap on the scrim closes the same way, and Back in the editor still asks (R132) | |
-| the row's second line | "3 × 10 · 60 s rest", "3 × 45 s", "3 × 8 per side"; one notation everywhere | |
+| the row's second line | "3 × 10 · 40 kg · 60 s rest", "3 × 45 s", "3 × 8 per side"; one notation everywhere | |
 
-**Evidence:** Pattern 6.2, a sheet per exercise, scored 3.31 against 3.34 for no values on the routine (6.4); the skills picked 6.2: 6.4 moves the rest into the session, where its chips push the next row down 128-150 dp between sets, and drops what R71 and R43 rely on (`score/skills/verdicts.md`, 2026-12-12). The trial's inline rest chips widened 1-2 dp when picked, so the rest follows R108. `target_sets` is non-null in `3.json`, so unset is 0 and no table is rebuilt (R33).
+**Evidence:** Pattern 6.2, a sheet per exercise, scored 3.31 against 3.34 for no values on the routine (6.4); the skills picked 6.2: 6.4 moves the rest into the session, where its chips push the next row down 128-150 dp between sets, and drops what R71 and R43 rely on (`score/skills/verdicts.md`, 2026-12-12). The trial's inline rest chips widened 1-2 dp when picked, so the rest follows R108. `target_sets` is non-null in `3.json`, so unset is 0 and no table is rebuilt (R33). The owner signed off the built sheet on the 6T for v1, typed values with their units and the weight in the second line included (2026-12-12).
 
 **Acceptance:** Plank filled at 3 × 45 s, with 60 s picked as its rest, reads "3 × 45 s · 60 s rest"; a rest left at Exercise's own stores null and the session rests the exercise's length (R71); Sets cleared stores 0 and reads "—".
 
 **Not:** No values on the routine (6.4): R71's plan row and R43's "every set hit" lose their source. Inline fields under each row (6.1): every row grows. Rest chips in the sheet: they widen when picked (R108).
 
-**Since:** 2026-12-12 · builder · own words
+**Since:** 2026-12-12 · owner · agreed rewording
 
 ### D-R134 · A run never changes its routine
 

@@ -364,3 +364,7 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-12-12 · R98 · changed · evidence: the routines round ran · builder
 - 2026-12-12 · R62 · changed · size.hit-min 42 / 42, R50's floor as a token (day toggles) · builder
 - 2026-12-12 · R64 · changed · 29 icons: a drag handle for the routine editor (R132) · builder
+- 2026-12-12 · R62 · changed · owner signed off size.hit-min with the routine screens · owner
+- 2026-12-12 · R64 · changed · owner signed off the drag handle icon · owner
+- 2026-12-12 · R132 · changed · an exercise row gains a chevron before its "×" · owner
+- 2026-12-12 · R133 · changed · typed values with units "Weight (kg)", "Distance (m)"; weight in the second line · owner

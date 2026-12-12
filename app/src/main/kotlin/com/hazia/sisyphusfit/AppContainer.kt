@@ -3,6 +3,7 @@ package com.hazia.sisyphusfit
 import com.hazia.sisyphusfit.data.DatabaseOpen
 import com.hazia.sisyphusfit.data.Db
 import com.hazia.sisyphusfit.data.ExerciseStore
+import com.hazia.sisyphusfit.data.RoutineStore
 import com.hazia.sisyphusfit.data.SessionStore
 import com.hazia.sisyphusfit.data.Settings
 import com.hazia.sisyphusfit.data.SisyphusDatabase
@@ -21,7 +22,7 @@ import kotlinx.coroutines.withContext
  */
 class AppContainer(
     private val open: () -> DatabaseOpen<SisyphusDatabase>,
-    clock: WallClock = WallClock.System,
+    val clock: WallClock = WallClock.System,
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val setAsideStampOnDisk: () -> Long? = { null },
 ) {
@@ -47,4 +48,5 @@ class AppContainer(
     val settings = Settings(db, clock)
     val exercises = ExerciseStore(db, clock)
     val sessions = SessionStore(db, clock)
+    val routines = RoutineStore(db, clock)
 }

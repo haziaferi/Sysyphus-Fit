@@ -23,5 +23,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- The routine screens with sample data, for the owner's sign-off before they are wired (routines plan, Task 7). -->
+        <activity
+            android:name=".ui.gallery.RoutineGalleryActivity"
+            android:label="Routines gallery"
+            android:exported="true"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

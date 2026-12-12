@@ -87,7 +87,7 @@ fun SheetTitle(text: String) {
  * gutter, so a bottom zone inside it would inset the bar twice).
  */
 @Composable
-private fun SheetAction(label: String, onClick: () -> Unit) {
+fun SheetAction(label: String, onClick: () -> Unit) {
     Spacer(Modifier.height(Theme.space.gap))
     MainBar(label, onClick = onClick, modifier = Modifier.fillMaxWidth())
     Spacer(Modifier.height(Theme.space.foot))

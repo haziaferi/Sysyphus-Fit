@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -44,6 +45,7 @@ fun TextBox(
     singleLine: Boolean = true,
     error: String? = null,
     focus: FocusRequester? = null,
+    keyboard: KeyboardOptions = KeyboardOptions.Default,
 ) {
     val source = remember { MutableInteractionSource() }
     val body = Theme.type.body.copy(color = Tokens.Colors.inkPrimary)
@@ -62,6 +64,7 @@ fun TextBox(
                 },
             textStyle = body,
             singleLine = singleLine,
+            keyboardOptions = keyboard,
             interactionSource = source,
             cursorBrush = SolidColor(Tokens.Colors.inkPrimary),
             decorationBox = { inner ->

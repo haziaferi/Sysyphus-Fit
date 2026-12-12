@@ -44,6 +44,8 @@ private suspend fun seed(db: SisyphusDatabase) {
         ),
     )
     f.addRoutine(RoutineEntity("R1", "Monday", weekdays = 0b0000001, position = 0))
+    // SPEC:R132, SPEC:R135: an unnamed routine, archived.
+    f.addRoutine(RoutineEntity("R2", "", weekdays = 0, position = 1, archived = true))
     f.addRoutineItem(RoutineItemEntity("RI1", "R1", "E1", 0, 3, 5, 60_000, null, null, 90))
     f.addSession(SessionEntity("S1", "R1", null, 1_000, 2_000, "Europe/Rome", "2026-10-19", "FINISHED", 3, "felt good"))
     f.addSession(SessionEntity("S2", null, "Walk", null, null, "Europe/Rome", "2026-10-19", "FINISHED", null, null, seconds = 1_800, module = "DAILY_MOVEMENT"))
@@ -123,13 +125,15 @@ class BackupTest {
         val text = exportBackup(db)
         TABLES.forEach { assertTrue("\"$it\": [\n" in text, "table $it missing or empty") }
         assertTrue("\"note\": null" in text)
-        assertEquals(3, BACKUP_VERSION)
-        assertTrue("\"version\": 3," in text)
+        assertEquals(4, BACKUP_VERSION)
+        assertTrue("\"version\": 4," in text)
         // SPEC:R32: a partial rep is its own count, never folded into reps.
         assertTrue("\"reps\": 7,\n" in text && "\"power\": 1,\n" in text && "\"partial_reps\": 1,\n" in text)
         // SPEC:R121: a set's own type, an amount's time and module; SPEC:R103: no rest (0) differs from the default (null).
         assertTrue("\"kind\": \"TIMED\"\n" in text && "\"seconds\": 1800,\n" in text && "\"module\": \"DAILY_MOVEMENT\"" in text)
         assertTrue("\"rest_seconds\": 0,\n" in text && "\"rest_seconds\": null,\n" in text)
+        // SPEC:R135: only the seed's routine R2 is archived.
+        assertTrue("\"name\": \"\",\n" in text && "\"archived\": 1\n" in text)
         db.close()
     }
 
@@ -153,7 +157,7 @@ class BackupTest {
         assertEquals(before, exportBackup(db))
 
         for (wrong in listOf("{}", "not json", before.replace(BACKUP_FORMAT, "other"),
-            before.replace("\"version\": 3", "\"version\": 99"), before.replace("\"exercise\":", "\"exercize\":"))) {
+            before.replace("\"version\": $BACKUP_VERSION", "\"version\": 99"), before.replace("\"exercise\":", "\"exercize\":"))) {
             assertFailsWith<BackupException>(wrong.take(40)) { restoreBackup(db, wrong) }
             assertEquals(before, exportBackup(db))
         }
@@ -189,7 +193,8 @@ class BackupTest {
 
 /**
  * Backups written by older apps, each its own export of its seed: version 1 by the schema-1 app (c1bed2a), version 2 by
- * the schema-2 app (acba13a).
+ * the schema-2 app (acba13a), version 3 by the schema-3 app (94a6e6e: a routine "Legs" of two exercises, a session
+ * started from it, its sets).
  */
 private fun oldBackup(version: Int): String = BackupTest::class.java.getResource("/backup-v$version.json")!!.readText()
 
@@ -201,6 +206,7 @@ private val addedColumns = mapOf(
         "session" to mapOf("seconds" to null, "module" to null),
         "logged_set" to mapOf("kind" to "its exercise's type"),
     ),
+    4 to mapOf("routine" to mapOf("archived" to "0")),
 )
 
 class OldBackupTest {
@@ -210,7 +216,7 @@ class OldBackupTest {
     // exercise's type, and the newer tables empty.
     @Test
     fun anOlderBackupRestoresEveryRowWithTheNewColumnsAtTheirDefaults() = runTest {
-        for (version in listOf(1, 2)) {
+        for (version in listOf(1, 2, 3)) {
             val file = Json.parseToJsonElement(oldBackup(version)).jsonObject
             assertEquals(version, file["version"]!!.jsonPrimitive.int)
             val db = freshDb()

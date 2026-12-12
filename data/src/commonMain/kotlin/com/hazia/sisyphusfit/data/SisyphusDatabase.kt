@@ -8,7 +8,7 @@ import androidx.room.Query
 import androidx.room.RoomDatabase
 import androidx.room.RoomDatabaseConstructor
 
-const val SCHEMA_VERSION = 3
+const val SCHEMA_VERSION = 4
 const val DATABASE_NAME = "sisyphusfit.db"
 
 @Database(

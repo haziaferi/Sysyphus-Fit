@@ -43,13 +43,17 @@ data class ExerciseModuleEntity(
     val module: String,
 )
 
-/** weekdays: bit 0 = Monday ... bit 6 = Sunday, 0 = unscheduled (harvest CM3, KA6). */
+/**
+ * weekdays: bit 0 = Monday ... bit 6 = Sunday, 0 = unscheduled (harvest CM3, KA6). name "" is an unnamed routine
+ * (SPEC:R132); archived since schema 4 (SPEC:R135).
+ */
 @Entity(tableName = "routine")
 data class RoutineEntity(
     @PrimaryKey val id: String,
     val name: String,
     val weekdays: Int,
     val position: Int,
+    @ColumnInfo(defaultValue = "0") val archived: Boolean = false,
 )
 
 @Entity(

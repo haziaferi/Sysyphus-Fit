@@ -29,6 +29,7 @@ abstract class SisyphusDatabase : RoomDatabase() {
     abstract fun exerciseDao(): ExerciseDao
     abstract fun categoryDao(): CategoryDao
     abstract fun sessionDao(): SessionDao
+    abstract fun routineDao(): RoutineDao
 }
 
 @Suppress("NO_ACTUAL_FOR_EXPECT", "KotlinNoActualForExpect")

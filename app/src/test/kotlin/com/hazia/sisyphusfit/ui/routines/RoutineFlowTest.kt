@@ -208,8 +208,8 @@ class RoutineFlowTest {
         assertFalse(runBlocking { routines.byId(legs)!!.archived })
     }
 
-    // SPEC:R87, Question 2 of the plan: "Start" opens a session from the routine and shows Start, where its resume card goes.
-    @Test fun startSwitchesToStartWithTheResumeCard() {
+    // SPEC:R87, SPEC:R130 (provisional): "Start" opens a session from the routine and shows Start, where its resume card goes.
+    @Test fun startOpensItsSessionAndSwitchesToStart() {
         val squat = exercise("Squat")
         val legs = routine("Legs", squat, "Squat")
         openMore()

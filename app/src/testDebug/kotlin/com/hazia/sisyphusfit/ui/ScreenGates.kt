@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertTrue
 
 /**
- * SPEC:R52 G1-G4 on every page of a screen, at every scroll position (review M3, 2026-11-27): no two texts overlap,
+ * SPEC:R52 G1-G4 on every page of a screen, at every scroll position: no two texts overlap,
  * nothing wider than the screen, targets of 42 dp, 5 dp apart, none nested. The screens' gate tests share it.
  */
 class ScreenGates(private val rule: ComposeContentTestRule) {

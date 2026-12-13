@@ -137,7 +137,7 @@ private fun Tabs(nav: NavHostController) {
                         onOpenExercise = { id -> nav.navigate(ExerciseEdit(id)) },
                         onNewRoutine = { nav.navigate(RoutineEdit()) },
                         onOpenRoutine = { id -> nav.navigate(RoutineEdit(id)) },
-                        // Question 2 of the routines plan: Start's resume card shows the session until its own screen exists.
+                        // SPEC:R130, provisional: Start's resume card shows the session until its own screen exists.
                         onStarted = { nav.selectTab(0) },
                         modifier = Modifier.testTag("root:3"),
                     )

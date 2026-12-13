@@ -23,7 +23,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <!-- The routine screens with sample data, for the owner's sign-off before they are wired (routines plan, Task 7). -->
+        <!-- The routine screens with sample data, for the owner's sign-off on the phone (SPEC R38). -->
         <activity
             android:name=".ui.gallery.RoutineGalleryActivity"
             android:label="Routines gallery"

@@ -30,7 +30,7 @@ import org.robolectric.annotation.Config
 
 /**
  * The editor's route as a session's "Save as a routine" will open it (SPEC:R131): `RoutineEdit(fromSession = id)`.
- * Nothing in the app opens it yet (the plan's Question 3), so the route runs on its own here, on the app's stores.
+ * Nothing in the app opens it yet, so the route runs on its own here, on the app's stores.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36], qualifiers = "w384dp-h756dp-xxhdpi")

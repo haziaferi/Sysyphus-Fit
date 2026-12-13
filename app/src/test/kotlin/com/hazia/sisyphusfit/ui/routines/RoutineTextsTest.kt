@@ -54,7 +54,7 @@ class RoutineTextsTest {
         assertEquals("3 × 45 s · 60 s rest", itemLine(item("Plank", ExerciseKind.ISOMETRIC, sets = 3, seconds = 45, rest = 60)))
     }
 
-    // Question 1 of the plan, provisional: the weight after the reps.
+    // SPEC:R133: the weight after the reps.
     @Test fun weightFollowsTheReps() {
         assertEquals("3 × 10 · 40 kg", itemLine(item("Squat", sets = 3, reps = 10, grams = 40_000)))
         assertEquals("3 × 10 · 40 kg · 60 s rest", itemLine(item("Squat", sets = 3, reps = 10, grams = 40_000, rest = 60)))

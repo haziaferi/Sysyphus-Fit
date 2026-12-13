@@ -2,7 +2,9 @@ package com.hazia.sisyphusfit.ui.routines
 
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -44,9 +46,9 @@ class RoutineScreensScreenshotTest {
 
     private val phonePages = listOf(
         "List", "Empty", "Archived", "New", "From session", "Legs", "Removed", "No exercise", "Discard", "Sheet Dynamic",
-        "Sheet Isometric",
+        "Sheet Isometric", "More", "More undo", "Add",
     )
-    private val key = listOf("List", "From session", "Sheet Dynamic")
+    private val key = listOf("List", "From session", "Sheet Dynamic", "More", "Add")
 
     @Test @Config(sdk = [36], qualifiers = "w384dp-h756dp-450dpi")
     fun phone() = pages("6t", DensityMode.Balanced, 1f, phonePages)
@@ -56,4 +58,13 @@ class RoutineScreensScreenshotTest {
 
     @Test @Config(sdk = [36], qualifiers = "w384dp-h756dp-450dpi")
     fun compact() = pages("compact", DensityMode.Compact, 1f, key)
+
+    // SPEC:R130: where the exercises end and the routines begin, in More's one scroll.
+    @Test @Config(sdk = [36], qualifiers = "w384dp-h756dp-450dpi")
+    fun moreAtTheRoutines() {
+        rule.setContent { SisyphusTheme { RoutineSamples.Page(RoutineSamples.Pages.indexOf("More")) } }
+        rule.onNodeWithContentDescription("Bring back Upper body").performScrollTo()
+        rule.waitForIdle()
+        rule.onRoot().captureRoboImage("routines-more-routines-6t.png", roborazziOptions = options)
+    }
 }

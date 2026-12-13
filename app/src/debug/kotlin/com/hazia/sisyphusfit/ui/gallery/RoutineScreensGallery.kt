@@ -31,11 +31,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Density
+import com.hazia.sisyphusfit.data.Exercise
 import com.hazia.sisyphusfit.data.ExerciseKind
 import com.hazia.sisyphusfit.data.ListedRoutine
 import com.hazia.sisyphusfit.data.Routine
 import com.hazia.sisyphusfit.data.RoutineItem
 import com.hazia.sisyphusfit.ui.AppTabs
+import com.hazia.sisyphusfit.ui.MoreEvents
+import com.hazia.sisyphusfit.ui.MoreScreen
+import com.hazia.sisyphusfit.ui.routines.AddExercisesSheet
 import com.hazia.sisyphusfit.ui.routines.EditorItem
 import com.hazia.sisyphusfit.ui.routines.RoutineEditorEvents
 import com.hazia.sisyphusfit.ui.routines.RoutineEditorScreen
@@ -113,8 +117,28 @@ object RoutineSamples {
 
     val Pages = listOf(
         "List", "Empty", "Archived", "New", "From session", "Legs", "Unnamed", "Long", "Name taken", "No exercise", "Removed",
-        "Discard", "Sheet Dynamic", "Sheet Isometric", "Sheet sided", "Sheet rest",
+        "Discard", "Sheet Dynamic", "Sheet Isometric", "Sheet sided", "Sheet rest", "More", "More undo", "Add",
     )
+
+    private fun exercise(name: String, kind: ExerciseKind = ExerciseKind.DYNAMIC) =
+        Exercise("e-$name", name, kind, sided = false, showPartialReps = false, modules = emptySet())
+
+    /** The add sheet's rows (provisional, SPEC:R132): every exercise in use, Squat ticked. */
+    val choices = listOf(exercise("Bench press"), exercise("Lunge"), exercise("Plank", ExerciseKind.ISOMETRIC), exercise("Squat"))
+
+    object NoMore : MoreEvents {
+        override fun newExercise() = Unit
+        override fun openExercise(id: String) = Unit
+        override fun bringBackExercise(id: String) = Unit
+        override fun undoExercise() = Unit
+        override fun exerciseUndoGone() = Unit
+        override fun newRoutine() = Unit
+        override fun openRoutine(id: String) = Unit
+        override fun startRoutine(id: String) = Unit
+        override fun bringBackRoutine(id: String) = Unit
+        override fun undoRoutine() = Unit
+        override fun routineUndoGone() = Unit
+    }
 
     fun formFor(page: String): RoutineEditorUi = when (page) {
         "New" -> newForm
@@ -143,6 +167,16 @@ object RoutineSamples {
                     val ui = when (page) { "List" -> list; "Empty" -> empty; else -> withArchived }
                     MoreSection(ui, Modifier.weight(1f))
                     TabBar(AppTabs, 3, {})
+                }
+                // More as the app shows it (SPEC:R130): the exercises, then the routines, in one scroll.
+                "More", "More undo" -> {
+                    val routines = if (page == "More") withArchived else list.copy(undo = "Archived Upper body")
+                    MoreScreen(ExerciseSamples.list, routines, NoMore, Modifier.weight(1f).windowInsetsPadding(WindowInsets.statusBars))
+                    TabBar(AppTabs, 3, {})
+                }
+                "Add" -> Box(Modifier.fillMaxSize()) {
+                    RoutineEditorScreen(fromSession, NoEvents)
+                    AddExercisesSheet(true, choices, picked = listOf("e-Squat"), onToggle = {}, onDone = {}, onDismiss = {})
                 }
                 // Keyed so each page opens fresh: focus the name box took on "Name taken" stays behind otherwise.
                 else -> key(page) { RoutineEditorScreen(formFor(page), NoEvents) }

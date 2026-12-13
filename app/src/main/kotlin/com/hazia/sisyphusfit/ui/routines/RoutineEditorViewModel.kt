@@ -7,6 +7,7 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.hazia.sisyphusfit.data.Exercise
 import com.hazia.sisyphusfit.data.ExerciseKind
 import com.hazia.sisyphusfit.data.ExerciseStore
 import com.hazia.sisyphusfit.data.Routine
@@ -16,7 +17,9 @@ import com.hazia.sisyphusfit.data.RoutineStore
 import com.hazia.sisyphusfit.ui.container
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** How the editor is left; the screen's route acts on it once. An archive is done by the list, which owns its Undo (SPEC:R129). */
@@ -54,6 +57,9 @@ class RoutineEditorViewModel(
 
     private val _adding = MutableStateFlow(false)
     val adding: StateFlow<Boolean> = _adding
+
+    /** What the add sheet offers: every exercise in use (provisional, until R100's sheet is built). */
+    val choices: StateFlow<List<Exercise>> = exercises.active().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private var stored: Routine? = null
     private var loaded = Draft()

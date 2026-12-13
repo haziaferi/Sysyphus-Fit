@@ -11,9 +11,12 @@ import com.hazia.sisyphusfit.data.DatabaseOpen
 import com.hazia.sisyphusfit.data.ExerciseKind
 import com.hazia.sisyphusfit.data.SetValues
 import com.hazia.sisyphusfit.data.SisyphusDatabase
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -28,6 +31,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import kotlin.coroutines.CoroutineContext
 
 /** The editor's ViewModel on real stores (SPEC:R101-R109). */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -115,6 +119,29 @@ class ExerciseEditorViewModelTest {
         vm.save()
         assertEquals("You already have an exercise called Plank.", vm.ui { it.nameError != null }.nameError)
         assertNull(vm.exit.value)
+    }
+
+    /** Runs a resumed coroutine at once, inside the call that resumed it: no queue, unlike `Dispatchers.Unconfined`. */
+    private object AtOnce : CoroutineDispatcher() {
+        override fun dispatch(context: CoroutineContext, block: Runnable) = block.run()
+    }
+
+    // SPEC:R102: once the refusal shows, the form takes the next Save. The retry runs inside the update that shows the
+    // refusal, so it lands before the refused save has finished.
+    @Test fun aSaveTappedAsTheRefusalShowsGoesThrough() {
+        waitFor { store.add("Plank", ExerciseKind.ISOMETRIC, false, emptySet()) }
+        val vm = editor()
+        vm.ui()
+        vm.pickKind(ExerciseKind.ISOMETRIC)
+        vm.name("plank")
+        val retry = CoroutineScope(AtOnce).launch {
+            vm.state.first { it?.nameError != null }
+            vm.name("Side plank")
+            vm.save()
+        }
+        vm.save()
+        waitFor { retry.join() }
+        assertEquals(EditorExit.Saved, vm.exited())
     }
 
     // SPEC:R102: "Bring it back" drops the form and opens the revived exercise.

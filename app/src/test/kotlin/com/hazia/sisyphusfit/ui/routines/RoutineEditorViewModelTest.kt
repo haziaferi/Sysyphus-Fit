@@ -13,9 +13,12 @@ import com.hazia.sisyphusfit.data.Routine
 import com.hazia.sisyphusfit.data.RoutineItem
 import com.hazia.sisyphusfit.data.SetValues
 import com.hazia.sisyphusfit.data.SisyphusDatabase
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -28,6 +31,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import kotlin.coroutines.CoroutineContext
 
 /** The routine editor's ViewModel on real stores (SPEC:R129, SPEC:R131-R133). */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -136,6 +140,30 @@ class RoutineEditorViewModelTest {
         vm.name("Legs day")
         assertNull(vm.ui().nameError)
         vm.save()
+        assertEquals("Legs day", (vm.exited() as RoutineExit.Saved).title)
+    }
+
+    /** Runs a resumed coroutine at once, inside the call that resumed it: no queue, unlike `Dispatchers.Unconfined`. */
+    private object AtOnce : CoroutineDispatcher() {
+        override fun dispatch(context: CoroutineContext, block: Runnable) = block.run()
+    }
+
+    // SPEC:R132: once the refusal shows, the form takes the next Save. The retry runs inside the update that shows the
+    // refusal, so it lands before the refused save has finished.
+    @Test fun aSaveTappedAsTheRefusalShowsGoesThrough() {
+        saved("Legs", squat)
+        val vm = editor()
+        vm.ui()
+        vm.name("legs")
+        vm.addExercises(listOf(squat))
+        vm.ui { it.items.isNotEmpty() }
+        val retry = CoroutineScope(AtOnce).launch {
+            vm.state.first { it?.nameError != null }
+            vm.name("Legs day")
+            vm.save()
+        }
+        vm.save()
+        waitFor { retry.join() }
         assertEquals("Legs day", (vm.exited() as RoutineExit.Saved).title)
     }
 

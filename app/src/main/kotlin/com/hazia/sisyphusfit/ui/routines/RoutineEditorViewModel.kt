@@ -206,6 +206,8 @@ class RoutineEditorViewModel(
     private suspend fun refused(ui: RoutineEditorUi): Boolean {
         val noItems = ui.items.isEmpty()
         val taken = routines.checkName(ui.name, exceptId = id) as? RoutineNameCheck.Taken
+        // Before the error shows: a person who mends the form at once can save again.
+        if (noItems || taken != null) saving = false
         change {
             it.copy(
                 itemsError = if (noItems) "Add an exercise first." else null,

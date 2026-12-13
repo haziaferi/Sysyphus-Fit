@@ -29,7 +29,7 @@ class AndroidMigrationTest {
 
     @Test
     fun theAppMigratesAnOlderDatabaseKeepingEveryCell() {
-        for (version in listOf(1, 2)) {
+        for (version in listOf(1, 2, 3)) {
             val oldColumns = createSchema(version, file, driver)
             val before = raw(file, driver) { it.allCells(oldColumns) }
 
@@ -48,7 +48,7 @@ class AndroidMigrationTest {
 
     @Test
     fun aFailedMigrationOnThePhoneLeavesTheFileAsItWas() {
-        for (version in listOf(1, 2)) {
+        for (version in listOf(1, 2, 3)) {
             for ((how, damage) in migrationBreakers(version)) {
                 val label = "schema $version, $how"
                 val oldColumns = createSchema(version, file, driver, damage)

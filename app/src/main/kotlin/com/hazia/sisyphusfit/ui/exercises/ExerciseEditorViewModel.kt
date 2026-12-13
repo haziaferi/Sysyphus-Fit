@@ -221,15 +221,19 @@ class ExerciseEditorViewModel(
         }
     }
 
-    // SPEC:R102.
-    private fun refuse(check: NameCheck) = change { ui ->
+    // SPEC:R102. `saving` clears before the error shows: a person who mends the name at once can save again.
+    private fun refuse(check: NameCheck) {
+        saving = false
+        change { ui -> refused(ui, check) }
+    }
+
+    private fun refused(ui: EditorUi, check: NameCheck) =
         when (check) {
             NameCheck.Empty -> ui.copy(nameError = "Give it a name.", bringBackId = null)
             is NameCheck.Taken -> ui.copy(nameError = "You already have an exercise called ${check.name}.", bringBackId = null)
             is NameCheck.Archived -> ui.copy(nameError = "You have an archived exercise called ${check.name}.", bringBackId = check.id)
             NameCheck.Free -> ui
         }
-    }
 
     override fun archive() {
         val s = stored ?: return

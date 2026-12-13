@@ -54,7 +54,8 @@ fun stepperFit(full: TextUnit, min: TextUnit, room: Dp, valueWidth: (TextUnit) -
 
 /**
  * A set value with its − / + pebbles (SPEC:R68, SPEC:R65, SPEC:R126); the number is tapped to type it. [onMinus] and
- * [onPlus] move the value by its step (2.5 kg, 1 rep or partial, 5 s), which the screen owns. [small] is the partials row
+ * [onPlus] move the value by its step (2.5 kg, 1 rep or partial, 5 s), which the screen owns; with [onTapValue] null
+ * the value is not typed, and is drawn as plain text rather than a target that does nothing. [small] is the partials row
  * (smaller pebbles, and the value in the heading role); [pebble] is `radius.pebble-b` for weight and partials,
  * `radius.pebble-a` for reps. [name] names the pebbles for TalkBack ("Decrease kg").
  */
@@ -64,7 +65,7 @@ fun Stepper(
     unit: String?,
     onMinus: () -> Unit,
     onPlus: () -> Unit,
-    onTapValue: () -> Unit,
+    onTapValue: (() -> Unit)?,
     modifier: Modifier = Modifier,
     small: Boolean = false,
     pebble: PebbleRadii = Tokens.Radius.pebbleB,
@@ -106,9 +107,13 @@ fun Stepper(
 }
 
 @Composable
-private fun TappableValue(value: String, style: TextStyle, onTap: () -> Unit) {
+private fun TappableValue(value: String, style: TextStyle, onTap: (() -> Unit)?) {
     Box(
-        Modifier.testTag("piece:value").sizeIn(minWidth = VALUE_MIN, minHeight = VALUE_MIN).press(onTap, label = "type a value", shape = RoundedCornerShape(Tokens.Radius.box)).padding(horizontal = VALUE_PAD),
+        Modifier
+            .testTag("piece:value")
+            .sizeIn(minWidth = VALUE_MIN, minHeight = VALUE_MIN)
+            .then(if (onTap != null) Modifier.press(onTap, label = "type a value", shape = RoundedCornerShape(Tokens.Radius.box)) else Modifier)
+            .padding(horizontal = VALUE_PAD),
         contentAlignment = Alignment.Center,
     ) {
         StoneText(

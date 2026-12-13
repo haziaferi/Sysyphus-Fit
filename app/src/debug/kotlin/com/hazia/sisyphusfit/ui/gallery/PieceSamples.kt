@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -16,6 +17,10 @@ import com.hazia.sisyphusfit.ui.stone.CarvedEdge
 import com.hazia.sisyphusfit.ui.stone.CheckBox
 import com.hazia.sisyphusfit.ui.stone.ChipRow
 import com.hazia.sisyphusfit.ui.stone.ChoiceChip
+import com.hazia.sisyphusfit.ui.stone.DayToggles
+import com.hazia.sisyphusfit.ui.stone.DragHandle
+import com.hazia.sisyphusfit.ui.stone.ReorderList
+import com.hazia.sisyphusfit.ui.stone.RoutineCard
 import com.hazia.sisyphusfit.ui.stone.OptionList
 import com.hazia.sisyphusfit.ui.stone.TextBox
 import com.hazia.sisyphusfit.ui.stone.ValueRow
@@ -49,6 +54,8 @@ fun PieceSamples(modifier: Modifier = Modifier) {
     var modules by remember { mutableStateOf(setOf("Strength")) }
     var rest by remember { mutableIntStateOf(0) }
     val rests = listOf("Default", "None", "60 s")
+    var days by remember { mutableIntStateOf(0b0001001) }
+    val order = remember { mutableStateListOf("Squat", "Plank", "Lunge") }
     Column(modifier) {
         HeaderRow("Tuesday morning", clock = "12:40", onBack = {}, onFinish = {})
         Column(Modifier.padding(horizontal = Theme.space.gutter), verticalArrangement = Arrangement.spacedBy(Theme.space.gap)) {
@@ -86,6 +93,14 @@ fun PieceSamples(modifier: Modifier = Modifier) {
             }
             ValueRow("Default rest", rests[rest], onClick = {})
             OptionList(rests.take(3), rest, onPick = { rest = it })
+            DayToggles(days, { days = it })
+            ReorderList(order, key = { it }, onMove = { from, to -> order.add(to, order.removeAt(from)) }) { name, handle ->
+                FlatRow {
+                    DragHandle("Move $name", handle)
+                    StoneText(name, Modifier.weight(1f), style = Theme.type.rowTitle)
+                }
+            }
+            RoutineCard("Legs", "3 exercises", onStart = {})
         }
     }
 }

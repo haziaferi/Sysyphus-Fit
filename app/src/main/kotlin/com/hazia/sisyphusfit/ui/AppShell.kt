@@ -31,9 +31,11 @@ import androidx.navigation.toRoute
 import com.hazia.sisyphusfit.R
 import com.hazia.sisyphusfit.ui.exercises.ExerciseEditorRoute
 import com.hazia.sisyphusfit.ui.exercises.ExerciseEditorViewModel
-import com.hazia.sisyphusfit.ui.exercises.ExerciseListRoute
 import com.hazia.sisyphusfit.ui.exercises.ExerciseListViewModel
 import com.hazia.sisyphusfit.ui.modules.ModuleChoiceScreen
+import com.hazia.sisyphusfit.ui.routines.RoutineEditorRoute
+import com.hazia.sisyphusfit.ui.routines.RoutineEditorViewModel
+import com.hazia.sisyphusfit.ui.routines.RoutineListViewModel
 import com.hazia.sisyphusfit.ui.stone.TabBar
 import com.hazia.sisyphusfit.ui.stone.TabItem
 import com.hazia.sisyphusfit.ui.theme.SisyphusTheme
@@ -53,6 +55,12 @@ import kotlinx.serialization.Serializable
 
 /** The exercise editor under More (SPEC:R99): an exercise's id, or null for a new one. Not a root, so no tab bar (SPEC:R82). */
 @Serializable data class ExerciseEdit(val id: String? = null)
+
+/**
+ * The routine editor under More (SPEC:R132): a routine's id, or null for a new one, which [fromSession] fills from that
+ * session (SPEC:R131). No tab bar (SPEC:R82).
+ */
+@Serializable data class RoutineEdit(val id: String? = null, val fromSession: String? = null)
 
 /** The bottom tabs (SPEC:R82, in English first as SPEC:R58 says). */
 val AppTabs = listOf(
@@ -122,11 +130,25 @@ private fun Tabs(nav: NavHostController) {
             navigation<HistoryTab>(startDestination = HistoryRoot) { composable<HistoryRoot> { TabRootTitle(2) } }
             navigation<MoreTab>(startDestination = MoreRoot) {
                 composable<MoreRoot> {
-                    ExerciseListRoute(
+                    MoreRoute(
                         viewModel(factory = ExerciseListViewModel.Factory),
-                        onNew = { nav.navigate(ExerciseEdit()) },
-                        onOpen = { id -> nav.navigate(ExerciseEdit(id)) },
+                        viewModel(factory = RoutineListViewModel.Factory),
+                        onNewExercise = { nav.navigate(ExerciseEdit()) },
+                        onOpenExercise = { id -> nav.navigate(ExerciseEdit(id)) },
+                        onNewRoutine = { nav.navigate(RoutineEdit()) },
+                        onOpenRoutine = { id -> nav.navigate(RoutineEdit(id)) },
+                        // SPEC:R130, provisional: Start's resume card shows the session until its own screen exists.
+                        onStarted = { nav.selectTab(0) },
                         modifier = Modifier.testTag("root:3"),
+                    )
+                }
+                composable<RoutineEdit> { entry ->
+                    val route = entry.toRoute<RoutineEdit>()
+                    val list = remember(entry) { nav.getBackStackEntry<MoreRoot>() }
+                    RoutineEditorRoute(
+                        viewModel(factory = RoutineEditorViewModel.factory(route.id, route.fromSession)),
+                        viewModel(list, factory = RoutineListViewModel.Factory),
+                        onLeave = { nav.popBackStack<MoreRoot>(inclusive = false) },
                     )
                 }
                 composable<ExerciseEdit> { entry ->
@@ -141,14 +163,12 @@ private fun Tabs(nav: NavHostController) {
                 }
             }
         }
-        if (onRoot) {
-            TabBar(AppTabs, selected, onSelect = { i ->
-                nav.navigate(graphs[i]) {
-                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                    launchSingleTop = true
-                    restoreState = true
-                }
-            })
-        }
+        if (onRoot) TabBar(AppTabs, selected, onSelect = nav::selectTab)
     }
+}
+
+private fun NavHostController.selectTab(index: Int) = navigate(graphs[index]) {
+    popUpTo(graph.findStartDestination().id) { saveState = true }
+    launchSingleTop = true
+    restoreState = true
 }

@@ -59,7 +59,27 @@ internal val schema2Rows = listOf(
     "INSERT INTO body_measure VALUES ('BM2', 'WEIGHT', 71250, 'G', 2000, 'Europe/Rome', '2026-10-19', NULL)",
 )
 
-private val oldRows = mapOf(1 to schema1Rows, 2 to schema2Rows)
+/**
+ * The same rows as the schema-3 app holds them: its own columns away from their defaults (L3 keeps a type its exercise
+ * no longer has), an unnamed routine (R2, SPEC:R132) and its tables filled.
+ */
+internal val schema3Rows = listOf(
+    "INSERT INTO exercise VALUES ('E1', 'Panca piana — pausa 2″', 'DYNAMIC', 0, 0, 1, 90, 'gomiti 45°')",
+    "INSERT INTO exercise VALUES ('E2', 'Side plank 🧘', 'ISOMETRIC', 1, 1, 0, 0, NULL)",
+) + schema1Rows.filter { it.startsWith("INSERT INTO routine") } + listOf(
+    "INSERT INTO session VALUES ('S1', 'R1', NULL, 1000, 2000, 'Europe/Rome', '2026-10-19', 'FINISHED', 3, 'felt good', NULL, NULL)",
+    "INSERT INTO session VALUES ('S2', NULL, 'Walk', NULL, NULL, 'Europe/Rome', '2026-10-19', 'FINISHED', NULL, NULL, 1800, 'DAILY_MOVEMENT')",
+    "INSERT INTO session VALUES ('S3', 'R1', NULL, 9223372036854775807, NULL, 'Asia/Tokyo', '2026-10-20', 'OPEN', NULL, 'a' || char(10) || 'b', NULL, NULL)",
+    "INSERT INTO logged_set VALUES ('L1', 'S1', 'E1', 0, NULL, 5, 60000, NULL, NULL, 80, 2, 1100, 1, 1, 'DYNAMIC')",
+    "INSERT INTO logged_set VALUES ('L2', 'S1', 'E2', 1, 'L', NULL, NULL, 30, NULL, NULL, NULL, 1200, 0, 0, 'ISOMETRIC')",
+    "INSERT INTO logged_set VALUES ('L3', 'S3', 'E1', 0, NULL, 0, -9223372036854775808, NULL, 0, NULL, NULL, 0, 0, 5, 'TIMED')",
+) + schema2Rows.filter { it.startsWith("INSERT INTO ") && it.split(' ')[2] !in setOf("exercise", "routine", "routine_item", "session", "logged_set") } + listOf(
+    "INSERT INTO steps VALUES ('ST1', '2026-10-19', 6500, 'ENTERED')",
+    "INSERT INTO category VALUES ('C1', 'core')",
+    "INSERT INTO exercise_category VALUES ('EC1', 'E2', 'C1')",
+)
+
+internal val oldRows = mapOf(1 to schema1Rows, 2 to schema2Rows, 3 to schema3Rows)
 
 private fun JsonObject.str(key: String) = getValue(key).jsonPrimitive.content
 
@@ -139,14 +159,16 @@ private val addedBy = mapOf(
         ),
         setOf("steps", "category", "exercise_category"),
     ),
+    // SPEC:R135: every routine an older app made is in use.
+    4 to Added(mapOf("routine" to mapOf("archived" to listOf("0"))), emptySet()),
 )
 
 /**
- * What a file migrated from schema [from] must hold beyond its old cells: version 3, every added column at the value
+ * What a file migrated from schema [from] must hold beyond its old cells: version 4, every added column at the value
  * an older row takes, every added table empty and nothing else added.
  */
 internal fun assertMigrated(c: SQLiteConnection, oldColumns: Map<String, List<String>>, from: Int) {
-    assertEquals(listOf(listOf("3")), c.rows("PRAGMA user_version"))
+    assertEquals(listOf(listOf("4")), c.rows("PRAGMA user_version"))
     assertEquals(emptyList(), c.rows("PRAGMA foreign_key_check"))
     val added = addedBy.filterKeys { it > from }.values
     for ((table, cols) in added.flatMap { it.columns.entries }) {
@@ -169,11 +191,20 @@ internal fun assertMigrated(c: SQLiteConnection, oldColumns: Map<String, List<St
  */
 internal fun migrationBreakers(version: Int): Map<String, List<String>> = mapOf(
     "a statement throws" to listOf(
-        if (version == 1) "ALTER TABLE logged_set ADD COLUMN power INTEGER" else "ALTER TABLE session ADD COLUMN seconds INTEGER",
+        when (version) {
+            1 -> "ALTER TABLE logged_set ADD COLUMN power INTEGER"
+            2 -> "ALTER TABLE session ADD COLUMN seconds INTEGER"
+            else -> "ALTER TABLE routine ADD COLUMN archived INTEGER"
+        },
     ),
     "the shape is wrong" to listOf(
-        // A table the migration then skips and adds no index to, so the open reaches Room's check (SHAPE_REFUSED).
-        if (version == 1) "CREATE TABLE label (id TEXT NOT NULL PRIMARY KEY, title TEXT)" else "CREATE TABLE category (id TEXT NOT NULL PRIMARY KEY, title TEXT)",
+        // Schemas 1 and 2: a table the migration then skips and adds no index to. Schema 3, whose migration adds no
+        // table: an index Room does not know. Either way the open reaches Room's check (SHAPE_REFUSED).
+        when (version) {
+            1 -> "CREATE TABLE label (id TEXT NOT NULL PRIMARY KEY, title TEXT)"
+            2 -> "CREATE TABLE category (id TEXT NOT NULL PRIMARY KEY, title TEXT)"
+            else -> "CREATE INDEX index_routine_name ON routine (name)"
+        },
     ),
     "a newer app wrote it" to listOf("PRAGMA user_version = ${SCHEMA_VERSION + 1}"),
 )

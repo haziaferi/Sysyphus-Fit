@@ -26,10 +26,10 @@ import kotlinx.serialization.json.longOrNull
 
 const val BACKUP_FORMAT = "sisyphusfit-backup"
 /**
- * 3 since schema 3; 2 was schema 2's. A version-1 or version-2 file still restores
- * (SPEC:R36, SPEC:R121).
+ * 4 since schema 4; each earlier version was its schema's. A version-1, 2 or 3 file still restores
+ * (SPEC:R36, SPEC:R121, SPEC:R135).
  */
-const val BACKUP_VERSION = 3
+const val BACKUP_VERSION = 4
 
 class BackupException(message: String, cause: Throwable? = null) : Exception(message, cause)
 

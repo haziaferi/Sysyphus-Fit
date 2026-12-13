@@ -4,6 +4,8 @@ import android.os.Bundle
 import android.os.Parcel
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -107,6 +109,16 @@ class AppShellTest {
         controller.get().onBackPressedDispatcher.onBackPressed()
         assertTrue(controller.get().isFinishing)
         controller.pause().stop().destroy()
+    }
+
+    // SPEC:R130: More holds the exercises, then the routines, in one scroll.
+    @Test fun moreHoldsExercisesThenRoutines() {
+        tap("More")
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText("Routines")).fetchSemanticsNodes().isNotEmpty() }
+        val scroll = hasAnyAncestor(hasTestTag("more-list"))
+        val exercises = rule.onNode(hasText("Exercises") and scroll).fetchSemanticsNode().boundsInRoot
+        val routines = rule.onNode(hasText("Routines") and scroll).fetchSemanticsNode().boundsInRoot
+        assertTrue(routines.top > exercises.bottom)
     }
 
     @Test fun startRootGetsItsStoresFromTheApp() {

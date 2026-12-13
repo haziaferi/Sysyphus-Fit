@@ -17,7 +17,7 @@ import kotlin.test.assertTrue
 
 private val driver = BundledSQLiteDriver()
 private val dirs = mutableListOf<File>()
-private val OLD_SCHEMAS = listOf(1, 2)
+private val OLD_SCHEMAS = listOf(1, 2, 3)
 
 private fun tempFile(): File = File(Files.createTempDirectory("sisyphus").toFile().also { dirs += it }, DATABASE_NAME)
 
@@ -32,7 +32,7 @@ class MigrationTest {
             val file = tempFile()
             val oldColumns = createSchema(version, file, driver)
             val before = raw(file, driver) { it.allCells(oldColumns) }
-            assertEquals(if (version == 1) schema1Rows.size else schema2Rows.size, before.values.sumOf { it.size })
+            assertEquals(oldRows.getValue(version).size, before.values.sumOf { it.size })
 
             val open = openSisyphusDatabase(file)
             open.database.close()

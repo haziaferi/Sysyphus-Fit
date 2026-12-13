@@ -349,3 +349,36 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-12-11 · R129 · changed · evidence: archive and Undo built; End/Save and delete not · builder
 - 2026-12-11 · R106 · changed · evidence: a category made just before Done or Save is kept · builder
 - 2026-12-11 · R129 · changed · evidence: Undo kept when the phone turns · builder
+- 2026-12-12 · R130 · added · routines under More, today's on Start (pattern 2.4) · owner
+- 2026-12-12 · R131 · added · routine made from a session, filled with its logged numbers · owner
+- 2026-12-12 · R132 · added · routine editor: optional name, handles, days none on · owner
+- 2026-12-12 · R133 · added · a routine exercise's values in a sheet (pattern 6.2) · builder
+- 2026-12-12 · R134 · added · a run never changes its routine · owner
+- 2026-12-12 · R135 · added · schema 4: routine.archived · builder
+- 2026-12-12 · R43 · changed · copying the person's own logged numbers is not picking them · owner
+- 2026-12-12 · R94 · changed · Start adds today's routines after the modules · owner
+- 2026-12-12 · R96 · changed · the resume card hides the routine cards too · owner
+- 2026-12-12 · R28 · changed · schema 4; "" and 0 for unnamed and unset · builder
+- 2026-12-12 · R36 · changed · backup version 4 · builder
+- 2026-12-12 · R129 · changed · rows for a routine's archive and an exercise's removal · builder
+- 2026-12-12 · R98 · changed · evidence: the routines round ran · builder
+- 2026-12-12 · R62 · changed · size.hit-min 42 / 42, R50's floor as a token (day toggles) · builder
+- 2026-12-12 · R64 · changed · 29 icons: a drag handle for the routine editor (R132) · builder
+- 2026-12-12 · R62 · changed · owner signed off size.hit-min with the routine screens · owner
+- 2026-12-12 · R64 · changed · owner signed off the drag handle icon · owner
+- 2026-12-12 · R132 · changed · an exercise row gains a chevron before its "×" · owner
+- 2026-12-12 · R133 · changed · typed values with units "Weight (kg)", "Distance (m)"; weight in the second line · owner
+- 2026-12-13 · R26 · changed · acceptance reads Room's 4.json · builder
+- 2026-12-13 · R27 · changed · acceptance reads Room's 4.json · builder
+- 2026-12-13 · R28 · changed · evidence: schema 4 built, 4.json exported · builder
+- 2026-12-13 · R135 · changed · evidence: migrations from 1, 2 and 3; backup-v3 restores · builder
+- 2026-12-13 · R36 · changed · evidence: backup-v3.json pinned and restored · builder
+- 2026-12-13 · R39 · changed · stage 1a holds schema 4 · builder
+- 2026-12-13 · R86 · changed · the stores run on schema 4 · builder
+- 2026-12-13 · R129 · changed · evidence: a routine's archive and an exercise's removal built · builder
+- 2026-12-13 · R94 · changed · evidence: Start's state holds today's routines; cards not drawn · builder
+- 2026-12-13 · R130 · changed · evidence: built under More; "Start" switches to Start (provisional) · builder
+- 2026-12-13 · R131 · changed · evidence: the fill from a session; Save as a routine not built · builder
+- 2026-12-13 · R132 · changed · evidence: editor wired; provisional add sheet until R100's · builder
+- 2026-12-13 · R133 · changed · evidence: values sheet and line built · builder
+- 2026-12-13 · R134 · changed · evidence: a session keeps its routine id · builder

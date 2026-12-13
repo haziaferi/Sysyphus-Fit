@@ -7,7 +7,7 @@ import androidx.sqlite.execSQL
 /*
  * Every migration the app knows, applied by the one open (openDatabase). There is deliberately no
  * destructive fallback: a missing or failing migration stops the open with the file untouched.
- * The SQL is Room's own, copied from the exported schemas (schemas/.../2.json, 3.json), so Room's check
+ * The SQL is Room's own, copied from the exported schemas (schemas/.../2.json to 4.json), so Room's check
  * after migrating finds exactly the tables it would have created.
  */
 
@@ -78,4 +78,14 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
     }
 }
 
-val MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+/**
+ * Schema 3 -> 4 (SPEC:R135, SPEC:R33): one added column; every routine an older app made stays in use. An unnamed
+ * routine and an unset set count fit the schema-3 columns ("" and 0), so no table is rebuilt.
+ */
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE `routine` ADD COLUMN `archived` INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
+val MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)

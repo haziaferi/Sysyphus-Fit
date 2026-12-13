@@ -23,7 +23,7 @@ private val END = 8.dp
 /**
  * A worn surface (SPEC:R65, SPEC:R126): module cards, week sections, the resume card and rows (rows pass [minHeight]
  * `size.row`). One you press ([pressable], or with [onClick]) stands on the light pebbles' step shadow (SPEC:R126) and
- * shows its press and focus in its shape (SPEC:R127).
+ * shows its press and focus in its shape (SPEC:R127). [clickLabel] is the action TalkBack names ("Start").
  */
 @Composable
 fun WornCard(
@@ -31,6 +31,7 @@ fun WornCard(
     onClick: (() -> Unit)? = null,
     minHeight: Dp = Theme.size.card,
     pressable: Boolean = onClick != null,
+    clickLabel: String? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     Row(
@@ -41,8 +42,11 @@ fun WornCard(
             .then(if (pressable) Modifier.elevation(Tokens.Elevation.step, WornShape) else Modifier)
             .worn()
             .then(
-                if (onClick != null) Modifier.clickable(interactionSource = stoneSource(), indication = StoneIndication(WornShape), onClick = onClick)
-                else Modifier,
+                if (onClick != null) {
+                    Modifier.clickable(interactionSource = stoneSource(), indication = StoneIndication(WornShape), onClickLabel = clickLabel, onClick = onClick)
+                } else {
+                    Modifier
+                },
             )
             .padding(start = Theme.space.pad, top = Theme.space.padY, end = END, bottom = Theme.space.padY),
         horizontalArrangement = Arrangement.spacedBy(GAP),

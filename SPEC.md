@@ -576,17 +576,17 @@ SisyphusFit organises and tracks near-daily movement and training, built from tr
 | distance | metres |
 | coordinates | 1e-7 degrees |
 
-**Acceptance:** Every column for these quantities is INTEGER in Room's exported `3.json`.
+**Acceptance:** Every column for these quantities is INTEGER in Room's exported `4.json`.
 
-**Since:** 2026-11-26 · owner · migrated
+**Since:** 2026-12-13 · owner · migrated
 
 ### D-R27 · Ids
 
 **Rule:** Every table has `id TEXT PRIMARY KEY`, holding a ULID from `:core` `Ids`. A restored or imported row then never collides with a local one, and a later Windows copy can merge.
 
-**Acceptance:** `CoreTest`'s ULID tests pass, and every table in `3.json` has a text primary key `id`.
+**Acceptance:** `CoreTest`'s ULID tests pass, and every table in `4.json` has a text primary key `id`.
 
-**Since:** 2026-11-26 · builder · migrated
+**Since:** 2026-12-13 · builder · migrated
 
 ### D-R28 · Tables
 
@@ -614,11 +614,11 @@ SisyphusFit organises and tracks near-daily movement and training, built from tr
 | `category` (schema 3) | name | R103 |
 | `exercise_category` (schema 3) | exercise_id, category_id; unique per pair | R103 |
 
-**Evidence:** Schema 2 built 2026-10-21 with `2.json` exported; ten planted mutants each turned the intended test red. Schema 3 built 2026-11-26 with `3.json` exported. Not checked: schema 4 (R135) is not built.
+**Evidence:** Schema 2 built 2026-10-21 with `2.json` exported; ten planted mutants each turned the intended test red. Schema 3 built 2026-11-26 with `3.json` exported. Schema 4 built 2026-12-12 with `4.json` exported (a78927a); `RoutinesTest.unnamedRoutinesMayRepeat` stores "" for an unnamed routine, `StartViewModelTest.todaysRoutinesShowOnTheirDay` reads `routine.weekdays` with Monday as bit 0, and `DataTest`'s backup seed holds an unnamed, archived routine (2026-12-13).
 
 **Acceptance:** Room's exported `4.json` holds exactly these tables and columns.
 
-**Since:** 2026-12-12 · builder · own words
+**Since:** 2026-12-13 · builder · own words
 
 ### D-R121 · Schema 3 additions
 
@@ -655,13 +655,13 @@ SisyphusFit organises and tracks near-daily movement and training, built from tr
 |---|---|---|
 | `routine` | `archived`, `INTEGER NOT NULL DEFAULT 0` | 1 while archived |
 
-**Evidence:** `3.json` holds `routine.name` and `routine_item.target_sets` as NOT NULL (checked 2026-12-12); making them nullable would rebuild both tables, against R33. Not checked: not built.
+**Evidence:** `3.json` holds `routine.name` and `routine_item.target_sets` as NOT NULL (checked 2026-12-12); making them nullable would rebuild both tables, against R33. Built with `4.json` exported (a78927a): `MigrationTest` and `AndroidMigrationTest` migrate schema-1, 2 and 3 files keeping every cell, every routine unarchived; `OldBackupTest` restores `backup-v3.json`, exported by the schema-3 app, the same way. A mutant without `DEFAULT 0` turned all four `MigrationTest` tests red (2026-12-12).
 
 **Acceptance:** Room's exported `4.json` holds the column; `MigrationTest` and `AndroidMigrationTest` pass from schemas 1, 2 and 3 with every cell kept and every routine unarchived; a version-3 backup restores with every routine unarchived.
 
 **Not:** Nullable `routine.name` and `target_sets`: a table rebuilt for what "" and 0 already say.
 
-**Since:** 2026-12-12 · builder · own words
+**Since:** 2026-12-13 · builder · own words
 
 ### D-R29 · An amount is a session without times
 
@@ -733,11 +733,11 @@ SisyphusFit organises and tracks near-daily movement and training, built from tr
 
 **Rule:** A backup is one JSON file holding every table, `format` `sisyphusfit-backup`, `version` 4. Restore replaces everything in one transaction, and a version-1, 2 or 3 backup still restores, its rows unchanged, the new columns at their defaults, each set under its exercise's type (R121) and the new tables empty.
 
-**Evidence:** Pinned by a version-1 file the schema-1 app exported and a version-2 file the schema-2 app exported (2026-11-26); mutants on restore outside a transaction and on a table missing from the backup list each turned a test red.
+**Evidence:** Pinned by a version-1 file the schema-1 app exported and a version-2 file the schema-2 app exported (2026-11-26), and `backup-v3.json`, exported by the schema-3 app with a routine "Legs" of two items and a session from it (a78927a); mutants on restore outside a transaction and on a table missing from the backup list each turned a test red. `OldBackupTest.anOlderBackupRestoresEveryRowWithTheNewColumnsAtTheirDefaults` restores all three, each routine unarchived, and `exportRestoreExportIsByteIdentical` passes at version 4 (2026-12-13).
 
 **Acceptance:** Export, restore into an empty database and export again give byte-identical files; the pinned version-1, version-2 and version-3 files restore.
 
-**Since:** 2026-12-12 · builder · own words
+**Since:** 2026-12-13 · builder · own words
 
 ### D-R123 · Scheduled backups never replace a good one
 
@@ -797,7 +797,7 @@ SisyphusFit organises and tracks near-daily movement and training, built from tr
 
 | Stage | Holds | Harvest rows |
 |---|---|---|
-| 1a | schema 3 (R28); the app shell; the module choice (R21); the app opens on Start (R83) | `X-MODULES` |
+| 1a | schema 4 (R28); the app shell; the module choice (R21); the app opens on Start (R83) | `X-MODULES` |
 | 1a | exercises, routines, one session model across modules, logged per calendar date; resume after the app is killed | `N-EXERCISES`, `N-ROUTINES`, `N-SESSION`, `FT2`, `FA13`, `GL1` |
 | 1a | history; "This week" per module (R24); no streak or missed-day count | `N-HISTORY`, `X-WEEK`, `FA15` |
 | 1a | evidence notes, brief by default, from the pack (R16) | `X-EVIDENCE` |
@@ -820,7 +820,7 @@ SisyphusFit organises and tracks near-daily movement and training, built from tr
 
 **Acceptance:** none: an order of work; each stage is done by R38.
 
-**Since:** 2026-11-26 · owner · agreed rewording
+**Since:** 2026-12-13 · owner · agreed rewording
 
 ### O-R40 · Today is designed last
 
@@ -1034,11 +1034,11 @@ SisyphusFit organises and tracks near-daily movement and training, built from tr
 | "×" on a routine's exercise (R132) | at the row's right end, the drag handle at its left | "Squat removed" with "Undo", which puts it back in its place with its values |
 | delete (R45) | last on the import, export and delete screen | a sheet naming what is deleted, with "Delete" and "Keep" |
 
-**Evidence:** `app-register-layout`'s mis-tap safety and order requirements (a destructive row last, spaced or confirmed, so a tap aimed at a neighbour lands on it under 5% of the time), skill review 2026-11-26. The archive is built: `UndoBarTest` times the Undo against "Time to take action", `ExerciseFlowTest.archiveShowsUndoAndUndoRestores` archives from Edit and restores with Undo, and `ExerciseListViewModelTest.undoGoneKeepsTheArchive` keeps it once the time runs out or the list is left, and `ExerciseFlowTest.rotationKeepsTheUndo` keeps the Undo when the phone turns (2026-12-11). Not checked: "End/Save", delete and the routine rows are not built.
+**Evidence:** `app-register-layout`'s mis-tap safety and order requirements (a destructive row last, spaced or confirmed, so a tap aimed at a neighbour lands on it under 5% of the time), skill review 2026-11-26. The archive is built: `UndoBarTest` times the Undo against "Time to take action", `ExerciseFlowTest.archiveShowsUndoAndUndoRestores` archives from Edit and restores with Undo, and `ExerciseListViewModelTest.undoGoneKeepsTheArchive` keeps it once the time runs out or the list is left, and `ExerciseFlowTest.rotationKeepsTheUndo` keeps the Undo when the phone turns (2026-12-11). The routine rows are built: `RoutineScreensGateTest.theArchivePillIsLastAndApart`; `RoutineFlowTest.archiveShowsUndoAndUndoRestores` and `rotationKeepsTheUndo` on More, `RoutineListViewModelTest.archiveThenUndoRestoresIt`; `RoutineEditorViewModelTest.removeThenUndoPutsItBackWithItsValues` for "×". More shows one Undo at a time: archiving an exercise ends a routine's Undo, and the other way round (2026-12-13). Not checked: "End/Save" and delete are not built.
 
 **Acceptance:** Each control's screen test finds it last in its group and at least 16 dp from the main action; Undo within 10 s restores the session, the exercise, the routine or the routine's exercise as it was, and with a longer "Time to take action" the Undo stays that long; deleting asks first.
 
-**Since:** 2026-12-12 · builder · own words
+**Since:** 2026-12-13 · builder · own words
 
 ### D-R53 · Greyscale
 
@@ -1722,7 +1722,7 @@ Shape, line, elevation and motion (the same at both densities):
 
 ### D-R86 · The shared data core
 
-**Rule:** The stores in `:data` behave as the rows below say, on schema 3 (R28). A database that cannot be opened is a state the screen shows, never a crash.
+**Rule:** The stores in `:data` behave as the rows below say, on schema 4 (R28). A database that cannot be opened is a state the screen shows, never a crash.
 
 **Values:**
 
@@ -1738,7 +1738,7 @@ Shape, line, elevation and motion (the same at both densities):
 
 **Acceptance:** The `:data` store tests (`SettingsTest`, `ExercisesTest`, `SessionsTest`) pass.
 
-**Since:** 2026-11-26 · owner · migrated
+**Since:** 2026-12-13 · owner · migrated
 
 ### D-R87 · Starting while a session is open
 
@@ -1878,9 +1878,11 @@ Shape, line, elevation and motion (the same at both densities):
 | a routine whose days include today | a card below the module cards, as R130 says |
 | no routine today | nothing: no heading and no empty line |
 
+**Evidence:** Start's state holds today's routines after the modules: `StartViewModelTest.todaysRoutinesShowOnTheirDay`, `anArchivedRoutineIsNotShown`, `anOpenSessionHidesThem` and `justAfterMidnightCountsAsTheNewDay`; `RoutineListsTest.todayUsesTheWeekdayBits` (2026-12-13). Not checked: the cards are drawn with Start's screen, from the `RoutineCard` piece (`PiecesTest.theWholeCardStarts`).
+
 **Acceptance:** With Strength and Stamina chosen and only Strength built, Start shows two cards in that order, Stamina's reading "Arrives in a later update"; with Legs scheduled today, a Legs card follows them.
 
-**Since:** 2026-12-12 · owner · agreed rewording
+**Since:** 2026-12-13 · owner · agreed rewording
 
 ### D-R95 · Session names
 
@@ -2227,13 +2229,13 @@ Shape, line, elevation and motion (the same at both densities):
 | a session is open | the cards hide with the module cards (R96) |
 | starting | opens a session from the routine (R134) |
 
-**Evidence:** Pattern 2.4 of the routines round scored 3.56 against 3.36 for 2.1, a list under More only (`research/refs-routines-2026-12-12/score/results.md`). `app-register-layout` and `design-critique-plus` picked it: starting a routine, 3-5 times a week (R01), takes 1 tap on its day against 2 by More, the tab for rare jobs, and the free session's main bar keeps its place with 1, 2 or 4 cards (`score/skills/verdicts.md`, 2026-12-12). The owner agreed to the Start section (2026-12-12). Pattern 11.1, one flat list, scored 3.90; folders and module groups listed routines twice or added steps. The order by last start replaces the trial's newest first, so the routines run in the same order as the exercises (R99, R100). Not checked: the scroll cue and the whole-card target were proposed by the skills and not drawn.
+**Evidence:** Pattern 2.4 of the routines round scored 3.56 against 3.36 for 2.1, a list under More only (`research/refs-routines-2026-12-12/score/results.md`). `app-register-layout` and `design-critique-plus` picked it: starting a routine, 3-5 times a week (R01), takes 1 tap on its day against 2 by More, the tab for rare jobs, and the free session's main bar keeps its place with 1, 2 or 4 cards (`score/skills/verdicts.md`, 2026-12-12). The owner agreed to the Start section (2026-12-12). Pattern 11.1, one flat list, scored 3.90; folders and module groups listed routines twice or added steps. The order by last start replaces the trial's newest first, so the routines run in the same order as the exercises (R99, R100). The owner signed off "Routines", "New routine" and the rows on the 6T for v1 (2026-12-12). Built under More (2026-12-13): `AppShellTest.moreHoldsExercisesThenRoutines`, `RoutineFlowTest.moreMakesARoutine` and `editingKeepsItsPlace`, `RoutineListsTest.orderIsLastStartThenNewestMade`, `RoutineScreensGateTest.rowsSayWhatTheyStartAndBringBack`. "Start" under More opens a session from the routine and switches to the Start tab, where the resume card is to show it (`RoutineFlowTest.startSwitchesToStartWithTheResumeCard`): the builder's provisional answer until the session screen is built, when the Strength session plan points it there. The whole-card target is built in `RoutineCard` (`PiecesTest.theWholeCardStarts`). Not checked: the cards on Start and their scroll cue are drawn with Start's screen.
 
 **Acceptance:** With Legs on Monday and Thursday and Core unscheduled, Start on a Monday shows a Legs card below the module cards and none for Core, and on a Tuesday none; one tap on the card opens a session from Legs; with a session open, Start shows no routine card; More lists Core and Legs with the last started first, each with "Start".
 
 **Not:** A list under More only (2.1): a frequent job behind the rare-jobs tab. Every routine on Start (2.2): Start grows with every routine. Routines chosen inside the session (2.3) or from a sheet on a module's Start (2.5): 3 taps or more. Folders or module groups (11.2-11.4): a routine listed twice, or a step added. A done or missed mark on a card: a judgement (R51).
 
-**Since:** 2026-12-12 · owner · agreed rewording
+**Since:** 2026-12-13 · owner · agreed rewording
 
 ### D-R131 · How a routine is made
 
@@ -2250,13 +2252,13 @@ Shape, line, elevation and motion (the same at both densities):
 | the name | empty (R132) |
 | saving | "Routine saved" with its title, then back where it was opened |
 
-**Evidence:** Pattern 1.2 of the routines round scored 3.54, ahead of suggestions from history (1.4, 3.11) and from nothing only (1.1, 2.99); it costs 2 taps against 10 (`research/refs-routines-2026-12-12/score/results.md`). The trial opened it with no numbers, and keeping them cost 18 taps and 5 keystrokes for three exercises (`score/skills/verdicts.md`, finding 1, 2026-12-12). The owner chose the prefill from the session and ruled that copying the person's own logged numbers is not picking them (2026-12-12). The "most often" rule for sets of different numbers is the builder's.
+**Evidence:** Pattern 1.2 of the routines round scored 3.54, ahead of suggestions from history (1.4, 3.11) and from nothing only (1.1, 2.99); it costs 2 taps against 10 (`research/refs-routines-2026-12-12/score/results.md`). The trial opened it with no numbers, and keeping them cost 18 taps and 5 keystrokes for three exercises (`score/skills/verdicts.md`, finding 1, 2026-12-12). The owner chose the prefill from the session and ruled that copying the person's own logged numbers is not picking them (2026-12-12). The "most often" rule for sets of different numbers is the builder's. The fill is built (2026-12-13): `RoutinesTest.aSessionFillsItsExercisesInOrderWithTheirNumbers`, `aTwoSetExerciseTakesItsLaterValue`, `perSideCountsTheSideDoneMost`, `anExerciseInTwoRunsCountsAllItsSets`, `timedFillsSecondsNotReps` and `anArchivedExerciseIsStillFilled`; `RoutineListsTest.mostFrequentTieGoesToTheLaterSet`; the editor opened from a session keeps the numbers through Save (`RoutineFromSessionTest.aRoutineFromASessionKeepsItsNumbers`) and a recreation (`RoutineEditorViewModelTest.aSessionFillsTheDraft`). Not checked: "Save as a routine" and "Routine saved" come with "Session saved" and History's session page; the route `RoutineEdit(fromSession)` waits for them.
 
 **Acceptance:** A session of Squat 3 × 10, Plank 3 × 45 s and Lunge 3 × 8 per side, saved as a routine, opens the editor with those three exercises in that order reading "3 × 10", "3 × 45 s" and "3 × 8 per side"; Squat logged as 10, 10, 8 fills 10; logged as 10, 8 fills 8.
 
 **Not:** The exercises with no numbers: the person retypes what the previous screen showed. "Last time 3 × 10" beside an empty plan, with "Use as the plan": a tap more for the usual case. Duplicating a routine (1.5): a second copy of a routine is rarely what is wanted. Suggestions from history (1.4): it lists sessions the person did not ask to keep.
 
-**Since:** 2026-12-12 · owner · agreed rewording
+**Since:** 2026-12-13 · owner · agreed rewording
 
 ### D-R132 · Editing a routine
 
@@ -2281,13 +2283,13 @@ Shape, line, elevation and motion (the same at both densities):
 | archive | a quiet pill at the foot of Edit (R129); archived routines leave the list for "Archived" (R130) and their sessions stay |
 | Back with unsaved changes | "Discard your changes?" with Discard and Keep editing, as for exercises (R102) |
 
-**Evidence:** Pattern 3.5, no name needed, scored 3.34 against 3.22 for a name filled from its source (3.4); with routines made from sessions (R131) that name was always a session's, "Saturday morning" (`score/skills/verdicts.md`). The skills found the unnamed title wrapping to 3 lines at 360 dp and font size 2.0 and to 5 on Start, hence the cap at two names. Pattern 5.1, handles always shown, scored 3.16 against 3.22 for a Reorder mode (5.2); the skills picked 5.1: handle and "×" sit 268-292 dp apart, and the mode shifts every name 40 dp and costs 6 taps against 4. Pattern 7.2, none on, scored 3.61; all seven on came last at 2.80 (`research/refs-routines-2026-12-12/score/results.md`). The owner chose the optional name (2026-12-12). The design review of the built screens found the rows gave no sign they open their values, hence the chevron; the owner signed off the screens on the 6T, chevron included, for v1 (2026-12-12, `build-logs/routines-t7-critique/critique.md`). Not checked: whether a scroll that starts on a handle drags the row instead.
+**Evidence:** Pattern 3.5, no name needed, scored 3.34 against 3.22 for a name filled from its source (3.4); with routines made from sessions (R131) that name was always a session's, "Saturday morning" (`score/skills/verdicts.md`). The skills found the unnamed title wrapping to 3 lines at 360 dp and font size 2.0 and to 5 on Start, hence the cap at two names. Pattern 5.1, handles always shown, scored 3.16 against 3.22 for a Reorder mode (5.2); the skills picked 5.1: handle and "×" sit 268-292 dp apart, and the mode shifts every name 40 dp and costs 6 taps against 4. Pattern 7.2, none on, scored 3.61; all seven on came last at 2.80 (`research/refs-routines-2026-12-12/score/results.md`). The owner chose the optional name (2026-12-12). The design review of the built screens found the rows gave no sign they open their values, hence the chevron; the owner signed off the screens on the 6T, chevron included, for v1 (2026-12-12, `build-logs/routines-t7-critique/critique.md`). Built and wired under More (2026-12-13): `RoutineTextsTest.anUnnamedRoutineIsTitledByItsExercises`, `RoutinesTest.aNameTakenInAnotherCaseIsRefused` and `unnamedRoutinesMayRepeat`, `RoutineEditorViewModelTest.saveWithNoExerciseSaysWhy`, `aTakenNameIsRefused`, `moveReorders` and `backWithChangesAsks`, `PiecesTest.dayTogglesFitOneLineAt360And200` and `dragFromTheHandleMovesTheRow`, `RoutineFlowTest.discardSheetOnBackWithChanges` and `processDeathKeepsTheDraft`. Not checked: the session's add sheet (R100) is not built, so "Add an exercise" opens a provisional sheet ticking any of the exercises in use, "Add exercises" with "Done", added in the order ticked (`RoutineFlowTest.anEmptyPickAddsNothing`); whether a scroll that starts on a handle drags the row instead.
 
 **Acceptance:** Saving a routine of Squat, Plank and Lunge with no name lists it as "Squat, Plank and 1 more"; saving "legs" beside "Legs" shows the refusal; a new routine's days are all off; at 360 dp and font size 2.0 the seven toggles sit on one line; "×" on Squat then "Undo" within 10 s puts it back with its numbers.
 
 **Not:** A required name prefilled from the session (3.4): a routine named like a session. A name asked first (3.1-3.3): a step before the work. A Reorder mode (5.2): rows that shift, and a guard against a mis-tap the layout does not allow. Long-press to drag (5.3) or arrows (5.4). No manual order (5.5): moving an exercise loses its numbers. All days on to start (7.1).
 
-**Since:** 2026-12-12 · owner · agreed rewording
+**Since:** 2026-12-13 · owner · agreed rewording
 
 ### D-R133 · A routine exercise's values
 
@@ -2306,25 +2308,25 @@ Shape, line, elevation and motion (the same at both densities):
 | "Done" | closes; a tap on the scrim closes the same way, and Back in the editor still asks (R132) | |
 | the row's second line | "3 × 10 · 40 kg · 60 s rest", "3 × 45 s", "3 × 8 per side"; one notation everywhere | |
 
-**Evidence:** Pattern 6.2, a sheet per exercise, scored 3.31 against 3.34 for no values on the routine (6.4); the skills picked 6.2: 6.4 moves the rest into the session, where its chips push the next row down 128-150 dp between sets, and drops what R71 and R43 rely on (`score/skills/verdicts.md`, 2026-12-12). The trial's inline rest chips widened 1-2 dp when picked, so the rest follows R108. `target_sets` is non-null in `3.json`, so unset is 0 and no table is rebuilt (R33). The owner signed off the built sheet on the 6T for v1, typed values with their units and the weight in the second line included (2026-12-12).
+**Evidence:** Pattern 6.2, a sheet per exercise, scored 3.31 against 3.34 for no values on the routine (6.4); the skills picked 6.2: 6.4 moves the rest into the session, where its chips push the next row down 128-150 dp between sets, and drops what R71 and R43 rely on (`score/skills/verdicts.md`, 2026-12-12). The trial's inline rest chips widened 1-2 dp when picked, so the rest follows R108. `target_sets` is non-null in `3.json`, so unset is 0 and no table is rebuilt (R33). The owner signed off the built sheet on the 6T for v1, typed values with their units and the weight in the second line included (2026-12-12). Built (2026-12-13): `RoutineTextsTest.theValuesLineOfR133`, `weightFollowsTheReps` and `restReadsAsTheRestChoicesDo`; `RoutineScreensGateTest.theSheetChangesTheItem`, `setsStopAtUnset` and `theRestListHasItsSevenChoices`; `RoutinesTest.aRoutineKeepsItsItemsInOrderWithTheirValues` stores a null rest and 0 sets; `RoutineEditorViewModelTest.aRowOpensItsValues`. Not checked: a session resting the exercise's length is built with the Strength session.
 
 **Acceptance:** Plank filled at 3 × 45 s, with 60 s picked as its rest, reads "3 × 45 s · 60 s rest"; a rest left at Exercise's own stores null and the session rests the exercise's length (R71); Sets cleared stores 0 and reads "—".
 
 **Not:** No values on the routine (6.4): R71's plan row and R43's "every set hit" lose their source. Inline fields under each row (6.1): every row grows. Rest chips in the sheet: they widen when picked (R108).
 
-**Since:** 2026-12-12 · owner · agreed rewording
+**Since:** 2026-12-13 · owner · agreed rewording
 
 ### D-R134 · A run never changes its routine
 
 **Rule:** A session started from a routine keeps its id (`session.routine_id`) and offers the routine's exercises, in order, with their values; what is logged is stored as the session's sets only and never written to the routine. Finishing it asks nothing, and "Save as a routine" is not offered on it.
 
-**Evidence:** Settled from the spec for the routines round, with the owner's agreement (2026-12-12): R02 and R117 keep the routine the person's own plan. `routine_item` and `session.routine_id` (R28) hold both. Not checked: how the session screen tells the plan from what is logged is settled in the Strength session plan.
+**Evidence:** Settled from the spec for the routines round, with the owner's agreement (2026-12-12): R02 and R117 keep the routine the person's own plan. `routine_item` and `session.routine_id` (R28) hold both. A session started from a routine keeps its id (`RoutineListViewModelTest.startFromTheListOpensASessionWithItsRoutineId`, `RoutineFlowTest.startSwitchesToStartWithTheResumeCard`, 2026-12-13). Not checked: how the session screen tells the plan from what is logged is settled in the Strength session plan.
 
 **Acceptance:** Logging Squat 3 × 12 in a session from Legs, whose Squat reads "3 × 10", leaves Legs reading "3 × 10"; "Session saved" for that session offers no "Save as a routine".
 
 **Not:** Asking "Update Legs?" at the end: a question after every run, and a routine that drifts with a bad day. "Save as a routine" on a session from a routine: it would make a copy of the routine it came from.
 
-**Since:** 2026-12-12 · owner · agreed rewording
+**Since:** 2026-12-13 · owner · agreed rewording
 
 ## Acceptance list
 
@@ -2348,8 +2350,8 @@ Shape, line, elevation and motion (the same at both densities):
 - R23 · Modules are tags: A session with sets has the modules of its exercises' tags; a set-less session has exactly the module it was logged under; no exercise carries a label.
 - R24 · This week counts a mixed session by its parts: `CoreTest`'s week tests pass: `aMixedSessionCountsByItsParts`, `anExerciseWithTwoTagsCountsWhollyUnderEach`, `aSessionCountsOnceInAModuleHoweverManyOfItsSetsAreThere`, `anUntaggedExerciseCountsNowhereAndAnEmptyWeekIsEmpty`.
 - R25 · Each module's own units in This week: A 30-minute walk logged under Daily movement adds 30 min to Daily movement's time and nothing to any other module; steps never appear as sets or minutes; This week has no Body measures section.
-- R26 · Units: Every column for these quantities is INTEGER in Room's exported `3.json`.
-- R27 · Ids: `CoreTest`'s ULID tests pass, and every table in `3.json` has a text primary key `id`.
+- R26 · Units: Every column for these quantities is INTEGER in Room's exported `4.json`.
+- R27 · Ids: `CoreTest`'s ULID tests pass, and every table in `4.json` has a text primary key `id`.
 - R28 · Tables: Room's exported `4.json` holds exactly these tables and columns.
 - R121 · Schema 3 additions: Room's exported `3.json` holds these columns and tables, `MigrationTest` and `AndroidMigrationTest` pass from schema 1 and schema 2, and `OldBackupTest` restores both pinned backups with every set under its exercise's type.
 - R135 · Schema 4 additions: Room's exported `4.json` holds the column; `MigrationTest` and `AndroidMigrationTest` pass from schemas 1, 2 and 3 with every cell kept and every routine unarchived; a version-3 backup restores with every routine unarchived.

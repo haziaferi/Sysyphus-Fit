@@ -368,3 +368,17 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-12-12 · R64 · changed · owner signed off the drag handle icon · owner
 - 2026-12-12 · R132 · changed · an exercise row gains a chevron before its "×" · owner
 - 2026-12-12 · R133 · changed · typed values with units "Weight (kg)", "Distance (m)"; weight in the second line · owner
+- 2026-12-13 · R26 · changed · acceptance reads Room's 4.json · builder
+- 2026-12-13 · R27 · changed · acceptance reads Room's 4.json · builder
+- 2026-12-13 · R28 · changed · evidence: schema 4 built, 4.json exported · builder
+- 2026-12-13 · R135 · changed · evidence: migrations from 1, 2 and 3; backup-v3 restores · builder
+- 2026-12-13 · R36 · changed · evidence: backup-v3.json pinned and restored · builder
+- 2026-12-13 · R39 · changed · stage 1a holds schema 4 · builder
+- 2026-12-13 · R86 · changed · the stores run on schema 4 · builder
+- 2026-12-13 · R129 · changed · evidence: a routine's archive and an exercise's removal built · builder
+- 2026-12-13 · R94 · changed · evidence: Start's state holds today's routines; cards not drawn · builder
+- 2026-12-13 · R130 · changed · evidence: built under More; "Start" switches to Start (provisional) · builder
+- 2026-12-13 · R131 · changed · evidence: the fill from a session; Save as a routine not built · builder
+- 2026-12-13 · R132 · changed · evidence: editor wired; provisional add sheet until R100's · builder
+- 2026-12-13 · R133 · changed · evidence: values sheet and line built · builder
+- 2026-12-13 · R134 · changed · evidence: a session keeps its routine id · builder

@@ -92,6 +92,24 @@ class RoutineListViewModelTest {
         assertEquals(listOf("Legs"), vm.ui { it.rows.size == 1 }.titles)
     }
 
+    // SPEC:R129: bringing back the routine whose Undo shows ends that Undo; bringing back another leaves it.
+    @Test fun bringingBackTheJustArchivedEndsItsUndo() {
+        val legs = saved("Legs")
+        val core = saved("Core")
+        val vm = RoutineListViewModel(routines, container.sessions)
+        vm.ui { it.rows.size == 2 }
+        vm.archive(legs, "Legs")
+        vm.undoGone()
+        vm.archive(core, "Core")
+        assertEquals("Archived Core", vm.ui { it.archived.size == 2 }.undo)
+
+        vm.bringBack(legs)
+        assertEquals("Archived Core", vm.ui { it.archived.size == 1 }.undo)
+        vm.bringBack(core)
+        val back = vm.ui { it.rows.size == 2 }
+        assertNull(back.undo)
+    }
+
     // SPEC:R87: a session started from a routine carries its id.
     @Test fun startFromTheListOpensASessionWithItsRoutineId() {
         val id = saved("Legs")

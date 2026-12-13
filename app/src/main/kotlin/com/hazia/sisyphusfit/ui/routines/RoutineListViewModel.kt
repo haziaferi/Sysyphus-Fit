@@ -59,7 +59,9 @@ class RoutineListViewModel(private val routines: RoutineStore, private val sessi
         pending.value = null
     }
 
+    /** Bringing back the routine whose Undo shows leaves nothing to undo (SPEC:R129). */
     fun bringBack(id: String) {
+        if (pending.value?.id == id) pending.value = null
         write { routines.unarchive(id) }
     }
 
